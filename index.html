@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python-Grundlagen interaktiv – Informatik Klasse 10</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --text:#1c2333; --muted:#5d6779; --border:#e0e5ee;
+  --accent:#2f6fde; --accent-soft:#e8f0fd; --accent2:#f2b705;
+  --green:#1d9a55; --green-soft:#e2f5ea; --red:#d14343; --red-soft:#fdeaea;
+  --orange:#d98200; --orange-soft:#fff3dc; --purple:#7c4dd6; --purple-soft:#f1ebfd;
+  --code-bg:#1d2130; --code-text:#e5e8f0; --code-line:#2a3045;
+  --radius:14px; --shadow:0 1px 2px rgba(20,30,60,.05),0 4px 14px rgba(20,30,60,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#11141b; --card:#191e28; --text:#e4e8f0; --muted:#9aa3b4; --border:#2a3141;
+    --accent:#6c9dff; --accent-soft:#1c2943; --green:#43c47f; --green-soft:#15301f;
+    --red:#f07070; --red-soft:#3a1c1e; --orange:#f0a640; --orange-soft:#372a13;
+    --purple:#a988f0; --purple-soft:#28203d;
+    --code-bg:#0d1017; --code-line:#1c2233; --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.62;font-size:16.5px}
+code,pre,kbd,.mono,.ed-ta,.ed-hl,.ed-gutter{font-family:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace}
+a{color:var(--accent)}
+h2{font-size:1.9rem;line-height:1.2;margin:.2em 0 .4em}
+h3{font-size:1.3rem;margin:2.2em 0 .6em;padding-top:.4em;border-top:1px solid var(--border)}
+h4{margin:1.2em 0 .4em;font-size:1.05rem}
+p{margin:.6em 0}
+:not(pre)>code{background:var(--accent-soft);color:var(--text);padding:.08em .35em;border-radius:6px;font-size:.92em;white-space:nowrap}
+kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:0 .35em;font-size:.85em;background:var(--card)}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+/* Kopf & Navigation */
+header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.top-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:9px 16px 6px}
+.logo{font-weight:800;font-size:1.02rem;white-space:nowrap;cursor:pointer}
+.logo span{color:var(--accent)}
+.top-prog{flex:1;display:flex;align-items:center;gap:8px;min-width:60px}
+.top-prog small{color:var(--muted);white-space:nowrap;font-size:.8rem}
+.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;flex:1}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#22b07d);border-radius:99px;transition:width .5s}
+.py-status{font-size:.78rem;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.py-status .dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.py-status.loading .dot{background:var(--orange);animation:pulse 1s infinite}
+.py-status.ready .dot{background:var(--green)}
+.py-status.error .dot{background:var(--red)}
+@keyframes pulse{50%{opacity:.3}}
+nav.tabs{max-width:1000px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:none;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:6px 13px;font:inherit;font-size:.88rem;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+nav.tabs button:hover{border-color:var(--accent)}
+nav.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+nav.tabs .pct{font-size:.72rem;opacity:.75}
+nav.tabs .pct.full{opacity:1}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 90px}
+
+/* Kapitel */
+.ch-hero{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ch-hero::after{content:attr(data-icon);position:absolute;right:16px;top:8px;font-size:4.2rem;opacity:.16;pointer-events:none}
+.ch-num{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.goals{margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:10px 14px}
+.goals ul{margin:.3em 0 0;padding-left:1.2em}
+.ch-nav{display:flex;justify-content:space-between;gap:10px;margin-top:40px;flex-wrap:wrap}
+
+/* Hinweisboxen */
+.note{border-radius:12px;padding:12px 16px;margin:14px 0;border-left:5px solid;background:var(--card)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.merke{border-color:var(--accent);background:var(--accent-soft)}
+.note.tipp{border-color:var(--green);background:var(--green-soft)}
+.note.warn{border-color:var(--orange);background:var(--orange-soft)}
+.note.info{border-color:var(--purple);background:var(--purple-soft)}
+
+/* Tabellen */
+.tbl-wrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden;font-size:.95rem}
+th,td{border-bottom:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:700}
+tr:last-child td{border-bottom:none}
+td code{white-space:nowrap}
+
+/* Statischer Code */
+pre.code{background:var(--code-bg);color:var(--code-text);padding:13px 16px;border-radius:12px;overflow-x:auto;font-size:.9rem;line-height:1.55;margin:12px 0;tab-size:4}
+.t-kw{color:#c792ea;font-weight:600}.t-str{color:#b5e08a}.t-num{color:#f78c6c}.t-com{color:#7d879e;font-style:italic}.t-bi{color:#82aaff}
+
+/* Buttons */
+.btn{font:inherit;font-size:.92rem;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;line-height:1.3}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border);font-weight:500}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.green{background:var(--green);border-color:var(--green)}
+.btn.sm{font-size:.83rem;padding:5px 10px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+/* Editor */
+.ed{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:14px 0;background:var(--code-bg);box-shadow:var(--shadow)}
+.ed-bar{display:flex;align-items:center;gap:6px;padding:7px 9px;background:#262b3c;border-bottom:1px solid #31374b}
+@media (prefers-color-scheme: dark){.ed-bar{background:#161a25;border-color:#232838}}
+.ed-bar .ed-lang{color:#c9cfdc;font-size:.82rem;font-weight:600}
+.ed-bar .sp{flex:1}
+.ed-bar .btn.ghost{color:#d5dae6;border-color:#434a61}
+.ed-bar .btn.ghost:hover{color:#fff;border-color:#8aa8ff}
+.ed-main{display:flex;align-items:stretch;max-height:520px;overflow-y:auto}
+.ed-gutter{flex:none;margin:0;padding:12px 8px 12px 12px;color:#5d6784;text-align:right;font-size:14.5px;line-height:1.55;user-select:none;min-width:38px;background:var(--code-bg)}
+.ed-gutter div.err{color:#fff;background:var(--red);border-radius:4px;padding:0 3px;margin-right:-3px}
+.ed-code{flex:1;overflow-x:auto;min-width:0}
+.ed-inner{position:relative;display:inline-block;min-width:100%;vertical-align:top}
+.ed-hl,.ed-ta{margin:0;padding:12px 18px 12px 8px;font-size:14.5px;line-height:1.55;tab-size:4;white-space:pre;letter-spacing:0;word-spacing:0;font-variant-ligatures:none}
+.ed-hl{color:var(--code-text);pointer-events:none;min-height:100%}
+.ed-ta{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#ffd84d;overflow-wrap:normal}
+.ed-ta::selection{background:rgba(120,160,255,.35)}
+@media (max-width:640px){.ed-hl,.ed-ta,.ed-gutter{font-size:16px}}
+.ed-stdin{padding:8px 12px 10px;border-top:1px solid #31374b;background:#20263a}
+@media (prefers-color-scheme: dark){.ed-stdin{background:#131823;border-color:#232838}}
+.ed-stdin label{display:block;color:#aeb6c8;font-size:.8rem;margin-bottom:4px}
+.ed-stdin label code{background:#2f3650;color:#e5e8f0}
+.ed-stdin textarea{width:100%;background:#11151f;color:#e5e8f0;border:1px solid #3a4258;border-radius:7px;padding:6px 9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;resize:vertical}
+.ed-out{border-top:1px solid #31374b;background:#0f1320;color:#dfe6f3;padding:10px 14px 12px}
+.ed-out .out-h,.tr-h{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#8a93aa;margin-bottom:3px;font-weight:700}
+.ed-out pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.5}
+.ed-out .muted{color:#8a93aa}
+.ed-out .err,.trace .err{margin-top:8px;background:rgba(209,67,67,.16);border:1px solid rgba(240,112,112,.45);color:#ffc9c9;border-radius:8px;padding:8px 11px;font-size:.92rem}
+.ed-out .hint,.trace .hint{color:#ffe7a3;margin-top:4px}
+.ed-out .ok-msg{color:#9ff0c0}
+
+/* Tracer */
+.trace{border-top:1px solid #31374b;background:#151a28;color:#e5e8f0;padding:10px 12px 14px}
+.trace .btn.ghost{color:#d5dae6;border-color:#434a61}
+.tr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tr-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tr-ctrl button{font:inherit;font-size:.85rem;background:#2a3147;color:#e5e8f0;border:1px solid #3d4660;border-radius:7px;padding:5px 10px;cursor:pointer}
+.tr-ctrl button:hover{border-color:#8aa8ff}
+.tr-ctrl .tr-count{flex:1;text-align:center;font-size:.85rem;color:#b9c1d4;min-width:120px}
+.tr-range{width:100%;margin:8px 0 10px;accent-color:#ffd84d}
+.tr-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+@media (max-width:720px){.tr-grid{grid-template-columns:1fr}}
+.tr-code{background:var(--code-bg);border-radius:8px;padding:6px 0;max-height:340px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.55}
+.tr-line{display:flex;white-space:pre;padding-right:10px;border-left:3px solid transparent}
+.tr-line .tr-mark{width:22px;flex:none;text-align:center}
+.tr-line .tr-no{width:28px;flex:none;color:#5d6784;text-align:right;padding-right:10px}
+.tr-line.cur{background:rgba(255,216,77,.16);border-left-color:#ffd84d}
+.tr-line.done{background:rgba(67,196,127,.10)}
+.tr-line.errl{background:rgba(240,112,112,.2);border-left-color:#f07070}
+.tr-line.cur .tr-mark{color:#ffd84d}.tr-line.done .tr-mark{color:#43c47f}
+.tr-side{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tr-vars table{background:transparent;font-size:.88rem}
+.tr-vars th{background:#232a3d;color:#c8cfdf;padding:4px 8px}
+.tr-vars td{border-color:#2c3448;padding:4px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.tr-vars tr.chg td{background:rgba(255,216,77,.15)}
+.tr-vars td.ty{color:#82aaff;white-space:nowrap}
+.tr-out{margin:0;background:#0f1320;border-radius:8px;padding:8px 10px;min-height:38px;max-height:180px;overflow:auto;white-space:pre-wrap;font-size:14px}
+.tr-legend{font-size:.78rem;color:#98a1b6;margin-top:8px}
+.tr-say{font-size:.9rem;color:#ffe7a3;margin:4px 0 8px;min-height:1.4em}
+
+/* Karten: Quiz, Vorhersage, Aufgaben, Widgets */
+.box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin:18px 0;box-shadow:var(--shadow)}
+.box-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.box-h b{font-size:1.05rem}
+.badge{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.badge.bug{background:var(--red-soft);color:var(--red)}
+.badge.proj{background:var(--purple-soft);color:var(--purple)}
+.badge.lab{background:var(--orange-soft);color:var(--orange)}
+.badge.pred{background:var(--green-soft);color:var(--green)}
+.done-flag{margin-left:auto;font-size:.8rem;color:var(--green);font-weight:700;display:none}
+.is-done .done-flag{display:inline}
+.qcard{border-top:1px solid var(--border);padding:14px 0 6px}
+.qcard:first-of-type{border-top:none}
+.qq{font-weight:600;margin-bottom:8px}
+.qn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;margin-right:6px}
+.qopts{display:grid;gap:7px}
+.qopt{font:inherit;text-align:left;background:var(--bg);border:1.5px solid var(--border);color:var(--text);border-radius:10px;padding:9px 13px;cursor:pointer;transition:border-color .15s,background .15s}
+.qopt:hover:not(:disabled){border-color:var(--accent)}
+.qopt:disabled{cursor:default}
+.qopt.right{border-color:var(--green);background:var(--green-soft)}
+.qopt.wrong{border-color:var(--red);background:var(--red-soft)}
+.qopt.dim{opacity:.55}
+.qex{margin-top:9px;padding:9px 13px;border-radius:10px;font-size:.95rem}
+.qex.good{background:var(--green-soft)}.qex.bad{background:var(--red-soft)}
+.quiz-score{margin-left:auto;font-size:.88rem;color:var(--muted)}
+.pred-in{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;padding:8px 10px;border:1.5px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);resize:vertical}
+.fb{margin-top:8px;padding:9px 13px;border-radius:10px}
+.fb.good{background:var(--green-soft)}.fb.bad{background:var(--red-soft)}.fb.neutral{background:var(--accent-soft)}
+.fb pre{margin:6px 0 0;white-space:pre-wrap}
+.task-hints .fb{margin-top:6px}
+.test-list{list-style:none;padding:0;margin:8px 0 0}
+.test-list li{padding:7px 10px;border-radius:8px;margin:5px 0;font-size:.93rem;background:var(--bg)}
+.test-list li.pass{background:var(--green-soft)}.test-list li.fail{background:var(--red-soft)}
+.test-list pre{margin:4px 0 0;font-size:.85rem;white-space:pre-wrap;background:rgba(0,0,0,.06);padding:5px 8px;border-radius:6px}
+.celebrate{font-weight:700;color:var(--green)}
+
+/* Widgets allgemein */
+.lab-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.lab-row label{font-size:.9rem;color:var(--muted)}
+input.inp,select.inp{font:inherit;font-size:.95rem;padding:6px 9px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);min-width:0}
+input.inp.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font:inherit;font-size:.85rem;font-family:ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:99px;padding:3px 10px;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.result-line{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--code-bg);color:var(--code-text);border-radius:9px;padding:9px 12px;margin:8px 0;overflow-x:auto;white-space:pre}
+.result-line .er{color:#ff9d9d}
+
+/* Listen-Labor */
+.lst{display:flex;gap:6px;overflow-x:auto;padding:24px 4px 26px;min-height:96px}
+.cell{flex:none;position:relative;min-width:72px;padding:12px 10px;text-align:center;background:var(--bg);border:2px solid var(--border);border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;transition:all .2s}
+.cell .ip,.cell .in{position:absolute;left:0;right:0;font-size:.75rem;color:var(--muted)}
+.cell .ip{top:-21px;color:var(--accent);font-weight:700}
+.cell .in{bottom:-22px;color:var(--purple)}
+.cell.sel{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 22%,var(--bg));transform:translateY(-3px)}
+.cell.new{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.lst-empty{color:var(--muted);font-style:italic;padding:14px}
+.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;background:var(--bg);border-radius:9px;padding:8px 11px;max-height:170px;overflow:auto;margin-top:8px}
+.log div{padding:2px 0;border-bottom:1px dashed var(--border)}
+.log div:last-child{border:none}
+.log .er{color:var(--red)}
+.log .ok{color:var(--green)}
+
+/* Typ-Spiel */
+.tg-val{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.6rem;text-align:center;padding:18px;background:var(--code-bg);color:var(--code-text);border-radius:12px;margin:8px 0 12px}
+.tg-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:520px){.tg-btns{grid-template-columns:repeat(2,1fr)}}
+.tg-btns button{font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.05rem;padding:12px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+.tg-btns button:hover:not(:disabled){border-color:var(--accent)}
+.tg-btns button.right{background:var(--green-soft);border-color:var(--green)}
+.tg-btns button.wrong{background:var(--red-soft);border-color:var(--red)}
+.tg-top{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+
+/* Bedingungs-Tracker */
+.cond-code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--code-bg);color:var(--code-text);border-radius:12px;padding:8px 0;font-size:.92rem;overflow-x:auto}
+.cl{display:flex;gap:14px;padding:2px 14px;white-space:pre;border-left:4px solid transparent;align-items:baseline}
+.cl .src{min-width:205px}
+.cl .ann{font-size:.82rem;opacity:.95}
+.cl.t{background:rgba(67,196,127,.16);border-left-color:#43c47f}.cl.t .ann{color:#8ff0b8}
+.cl.f .ann{color:#ff9d9d}
+.cl.skip{opacity:.38}
+.cl.run{background:rgba(255,216,77,.14);border-left-color:#ffd84d}
+.big-out{font-size:1.15rem;font-weight:700;margin-top:8px}
+input[type=range].sl{width:100%;accent-color:var(--accent)}
+
+/* Logik-Labor */
+.toggles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.tog{font:inherit;border:2px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 14px;cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.tog.on{border-color:var(--green);background:var(--green-soft)}
+.tog.off{border-color:var(--red);background:var(--red-soft)}
+.val-T{color:var(--green);font-weight:700}.val-F{color:var(--red);font-weight:700}
+tr.hl-row td{background:var(--accent-soft);font-weight:700}
+
+/* range-Explorer */
+.rx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.rx-grid{grid-template-columns:1fr}}
+.rx-grid .ctl{background:var(--bg);border-radius:10px;padding:8px 10px}
+.rx-grid .ctl.off{opacity:.4}
+.rx-grid .ctl b{font-family:ui-monospace,Menlo,Consolas,monospace}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.num{min-width:40px;text-align:center;padding:7px 9px;border-radius:9px;background:var(--accent-soft);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;transition:all .2s}
+.num.act{background:var(--accent2);color:#1c2333;transform:scale(1.12)}
+.num.past{opacity:.5}
+
+/* Startseite */
+.hero{background:linear-gradient(135deg,#2f6fde,#3b8fd6 55%,#2fb38a);color:#fff;border-radius:18px;padding:28px 26px;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 .3em;font-size:2.1rem;line-height:1.15}
+.hero p{margin:.4em 0;max-width:640px;opacity:.95}
+.hero .btn{background:#fff;color:#2f6fde;border-color:#fff;margin-top:10px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0}
+.howto div{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:.93rem}
+.howto div b{display:block;font-size:1rem;margin-bottom:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:14px 0}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 16px;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;display:flex;flex-direction:column;gap:6px}
+.ccard:hover{transform:translateY(-2px);border-color:var(--accent)}
+.ccard .ic{font-size:1.7rem}
+.ccard h4{margin:0}
+.ccard p{margin:0;font-size:.9rem;color:var(--muted);flex:1}
+.ccard .bar{flex:none}
+
+/* Spickzettel */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.cheat .box{margin:0}
+.cheat pre.code{font-size:.84rem;margin:6px 0}
+.cheat h4{margin:.2em 0 .3em}
+dl.gloss dt{font-weight:700;margin-top:8px}
+dl.gloss dd{margin:0 0 0 1em;color:var(--muted)}
+
+/* Abschlusstest */
+.test-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.score-big{font-size:2.6rem;font-weight:800;color:var(--accent);line-height:1}
+.breakdown div{display:flex;align-items:center;gap:10px;margin:6px 0}
+.breakdown span:first-child{width:150px;font-size:.92rem}
+.breakdown .bar{max-width:280px}
+
+svg.flow{max-width:400px;width:100%;display:block;margin:10px auto;color:var(--text)}
+svg.flow text{fill:currentColor;font-family:system-ui,sans-serif;font-size:13px}
+svg.flow .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.f-cond{fill:var(--accent-soft)}.f-yes{fill:var(--green-soft)}.f-no{fill:var(--red-soft)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.two>div>pre.code{margin-top:4px}
+.lbl{font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;transition:transform .35s;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media print{
+  header.top,.ch-nav,.btn,.no-print{display:none!important}
+  body{background:#fff;color:#000;font-size:12pt}
+  .box,.ch-hero{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="logo" data-go="start">🐍 Python<span>·</span>Kl. 10</div>
+    <div class="top-prog"><div class="bar"><i id="totalBar"></i></div><small id="totalTxt">0 %</small></div>
+    <div class="py-status" id="pyStatus" title="Status der Python-Umgebung im Browser"><span class="dot"></span><span class="txt">Python: bereit zum Laden</span></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main>
+
+<!-- ===================== START ===================== -->
+<section class="chapter" id="start">
+  <div class="hero">
+    <h1>Python-Grundlagen – interaktiv</h1>
+    <p><b>Informatik · Gymnasium Klasse 10.</b> Variablen, Datentypen, Verzweigungen, Schleifen und Listen – mit echtem Python direkt im Browser, Schritt-für-Schritt-Ansicht, Laboren, Quizzen und Aufgaben, die automatisch geprüft werden.</p>
+    <button class="btn" data-go="variablen">Los geht's mit Kapitel 1 →</button>
+  </div>
+
+  <div class="howto">
+    <div><b>▶ Ausführen</b>Jeder dunkle Code-Kasten ist ein Editor. Ändere den Code und starte ihn mit dem Button oder <kbd>Strg</kbd>+<kbd>Enter</kbd>.</div>
+    <div><b>👣 Schritte</b>Zeigt, was Python Zeile für Zeile tut – inklusive aller Variablen. Perfekt, um Fehler zu verstehen.</div>
+    <div><b>🧪 Labore & Quizze</b>Probiere Konzepte spielerisch aus und teste dein Wissen. Dein Fortschritt wird im Browser gespeichert.</div>
+    <div><b>✅ Aufgaben</b>Schreibe eigene Programme. „Prüfen“ testet sie automatisch mit verschiedenen Eingaben.</div>
+  </div>
+
+  <div class="note info"><b>Gut zu wissen</b>Beim ersten Ausführen wird Python (Pyodide) aus dem Internet geladen – das dauert ein paar Sekunden. Danach läuft alles direkt in deinem Browser. Erklärungen, Labore und Quizze funktionieren auch ohne Internet.</div>
+
+  <h3 style="border:none;margin-top:1.2em">Dein erstes Programm</h3>
+  <p>Klicke auf <b>▶ Ausführen</b>. Ändere dann den Text in den Anführungszeichen und führe das Programm erneut aus.</p>
+<textarea class="py" data-id="start-hallo">
+print("Hallo, Welt!")
+print("Ich lerne Python.")
+print(3 + 4)
+</textarea>
+
+  <h3>Kapitelübersicht</h3>
+  <div class="cards" id="homeCards"></div>
+</section>
+
+<!-- ===================== 1 VARIABLEN ===================== -->
+<section class="chapter" id="variablen" hidden>
+  <div class="ch-hero" data-icon="📦">
+    <div class="ch-num">Kapitel 1</div>
+    <h2>Variablen</h2>
+    <p>Programme müssen sich Dinge merken: Punktestände, Namen, Zwischenergebnisse. Dafür gibt es Variablen.</p>
+    <div class="goals"><b>🎯 Lernziele</b><ul>
+      <li>Du kannst Variablen anlegen, auslesen und überschreiben.</li>
+      <li>Du kennst den Unterschied zwischen <code>=</code> (Zuweisung) und der mathematischen Gleichung.</li>
+      <li>Du kennst die Regeln für gültige Variablennamen.</li>
+      <li>Du kannst mit <code>print()</code> ausgeben und mit <code>input()</code> einlesen.</li>
+    </ul></div>
+  </div>
+
+  <h3>1.1 Was ist eine Variable?</h3>
+  <p>Stell dir eine Variable als <b>beschriftete Kiste</b> vor: Auf der Kiste steht ein <b>Name</b>, in der Kiste liegt ein <b>Wert</b>. Mit dem Gleichheitszeichen legst du einen Wert in die Kiste:</p>
+<pre class="code">
+alter = 15          # In die Kiste "alter" kommt die Zahl 15
+name = "Mia"        # In die Kiste "name" kommt der Text "Mia"
+</pre>
+  <div class="note merke"><b>Merke: Zuweisung</b><code>=</code> bedeutet in Python <b>nicht</b> „ist gleich“, sondern „<b>speichere</b>“. Python rechnet <b>zuerst die rechte Seite</b> aus und legt das Ergebnis dann unter dem Namen links ab.</div>
+  <p>Deshalb ist <code>alter = alter + 1</code> in Python völlig sinnvoll (in Mathe wäre es Unsinn): Nimm den alten Wert, rechne +1 und speichere das Ergebnis wieder unter <code>alter</code>.</p>
+  <p>Probiere es aus – und klicke danach auf <b>👣 Schritte</b>, um zu sehen, wie sich die Variablen nach jeder Zeile verändern:</p>
+<textarea class="py" data-id="v-intro">
+name = "Mia"
+alter = 15
+print(name, "ist", alter, "Jahre alt.")
+alter = alter + 1
+print("Nächstes Jahr ist", name, alter)
+</textarea>
+
+  <div class="note tipp"><b>Variablen überschreiben</b>Eine Variable merkt sich immer nur den <b>letzten</b> Wert. Wird ein neuer Wert zugewiesen, ist der alte weg.</div>
+
+  <div class="predict box" data-id="v-p1" data-answer="3" data-explain="In Zeile 2 bekommt y den Wert, den x <i>in diesem Moment</i> hat: 3. Dass x später auf 10 geändert wird, ändert y nicht mehr.">
+<pre class="code">
+x = 3
+y = x
+x = 10
+print(y)
+</pre>
+  </div>
+
+  <h3>1.2 Regeln für Variablennamen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Regel</th><th>✔ erlaubt</th><th>✘ nicht erlaubt</th></tr>
+    <tr><td>Nur Buchstaben, Ziffern und Unterstrich <code>_</code></td><td><code>punkte_gesamt</code></td><td><code>punkte-gesamt</code>, <code>mein name</code></td></tr>
+    <tr><td>Darf nicht mit einer Ziffer beginnen</td><td><code>spieler2</code></td><td><code>2spieler</code></td></tr>
+    <tr><td>Keine Python-Schlüsselwörter</td><td><code>wenn</code>, <code>klasse</code></td><td><code>if</code>, <code>for</code>, <code>True</code></td></tr>
+    <tr><td>Groß-/Kleinschreibung zählt</td><td colspan="2"><code>alter</code> und <code>Alter</code> sind <b>zwei verschiedene</b> Variablen!</td></tr>
+  </table></div>
+  <div class="note tipp"><b>Guter Stil</b>Verwende sprechende Namen in Kleinbuchstaben mit Unterstrichen (<i>snake_case</i>): <code>anzahl_schueler</code> statt <code>a</code> oder <code>x7</code>. Umlaute sind zwar erlaubt, aber unüblich – schreibe lieber <code>groesse</code> statt <code>größe</code>.</div>
+
+  <div class="widget box" data-widget="namecheck"></div>
+
+  <h3>1.3 Rechnen mit Variablen und Kurzschreibweisen</h3>
+  <p>Mit Variablen kannst du rechnen wie mit Zahlen. Weil man so oft „Wert verändern und wieder speichern“ braucht, gibt es Kurzschreibweisen:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Kurz</th><th>bedeutet</th><th>Beispiel (vorher <code>x = 10</code>)</th></tr>
+    <tr><td><code>x += 3</code></td><td><code>x = x + 3</code></td><td>x ist danach 13</td></tr>
+    <tr><td><code>x -= 3</code></td><td><code>x = x - 3</code></td><td>x ist danach 7</td></tr>
+    <tr><td><code>x *= 3</code></td><td><code>x = x * 3</code></td><td>x ist danach 30</td></tr>
+    <tr><td><code>x /= 4</code></td><td><code>x = x / 4</code></td><td>x ist danach 2.5</td></tr>
+  </table></div>
+
+  <div class="predict box" data-id="v-p2" data-answer="10" data-explain="a = 2 → a = 2 * 3 = 6 → a += 4 ergibt 10.">
+<pre class="code">
+a = 2
+a = a * 3
+a += 4
+print(a)
+</pre>
+  </div>
+
+  <h4>Werte tauschen</h4>
+  <p>Ein klassisches Problem: Zwei Variablen sollen ihre Werte tauschen. Schreibt man einfach <code>a = b</code>, ist der alte Wert von <code>a</code> verloren. Die Lösung ist eine <b>Hilfsvariable</b> – schau es dir mit 👣 an:</p>
+<textarea class="py" data-id="v-tausch-demo">
+a = 5
+b = 8
+hilf = a      # a in Sicherheit bringen
+a = b
+b = hilf
+print("a =", a, "und b =", b)
+</textarea>
+  <div class="note info"><b>Python-Trick</b>In Python geht Tauschen auch in einer Zeile: <code>a, b = b, a</code>. Die Variante mit Hilfsvariable solltest du trotzdem verstehen – sie funktioniert in jeder Programmiersprache.</div>
+
+  <h3>1.4 Ausgabe mit print() und Eingabe mit input()</h3>
+  <p><code>print()</code> gibt einen oder mehrere Werte aus. Mehrere Werte trennst du mit Kommas – Python setzt automatisch Leerzeichen dazwischen. Besonders praktisch sind <b>f-Strings</b>: Ein <code>f</code> vor dem Text, und Variablen kommen in geschweifte Klammern.</p>
+<pre class="code">
+punkte = 42
+print("Punkte:", punkte)            # Punkte: 42
+print(f"Du hast {punkte} Punkte!")  # Du hast 42 Punkte!
+print("A", "B", "C", sep="-")       # A-B-C
+</pre>
+  <p><code>input()</code> wartet auf eine Eingabe des Benutzers. Der Text in den Klammern ist die Frage, die angezeigt wird. In diesem Lernmaterial trägst du Eingaben vorher in das Feld <b>„Eingaben für input()“</b> ein (eine pro Zeile):</p>
+<textarea class="py" data-id="v-input" data-stdin="Mia&#10;Informatik">
+name = input("Wie heißt du? ")
+fach = input("Was ist dein Lieblingsfach? ")
+print(f"Hallo {name}! {fach} ist eine gute Wahl.")
+</textarea>
+  <div class="note warn"><b>Achtung</b><code>input()</code> liefert <b>immer Text</b> (einen String) – auch wenn jemand eine Zahl eintippt. Wie man damit rechnet, lernst du in Kapitel 2.</div>
+
+  <div class="predict box" data-id="v-p3" data-answer="zahl" data-explain="&quot;zahl&quot; steht in Anführungszeichen – das ist der Text zahl, nicht die Variable! Ohne Anführungszeichen würde 8 ausgegeben.">
+<pre class="code">
+zahl = 7
+zahl = zahl + 1
+print("zahl")
+</pre>
+  </div>
+
+  <h3>Quiz: Variablen</h3>
+  <div class="quiz box" data-quiz="variablen"></div>
+
+  <h3>Aufgaben</h3>
+  <div class="task" data-task="v-steckbrief"></div>
+  <div class="task" data-task="v-konto"></div>
+  <div class="task" data-task="v-tausch"></div>
+
+  <div class="ch-nav"><button class="btn ghost" data-go="start">← Übersicht</button><button class="btn" data-go="datentypen">Weiter: Datentypen →</button></div>
+</section>
+
+<!-- ===================== 2 DATENTYPEN ===================== -->
+<section class="chapter" id="datentypen" hidden>
+  <div class="ch-hero" data-icon="🔢">
+    <div class="ch-num">Kapitel 2</div>
+    <h2>Datentypen</h2>
+    <p>Eine 42 ist nicht gleich eine „42“: Jeder Wert in Python hat einen <b>Datentyp</b>. Er bestimmt, was man mit dem Wert machen kann.</p>
+    <div class="goals"><b>🎯 Lernziele</b><ul>
+      <li>Du kennst die Datentypen <code>int</code>, <code>float</code>, <code>str</code> und <code>bool</code>.</li>
+      <li>Du kannst mit den Rechenoperatoren <code>/</code>, <code>//</code>, <code>%</code> und <code>**</code> umgehen.</li>
+      <li>Du kannst Texte verketten und mit f-Strings ausgeben.</li>
+      <li>Du kannst Datentypen umwandeln – vor allem Eingaben von <code>input()</code>.</li>
+    </ul></div>
+  </div>
+
+  <h3>2.1 Die vier wichtigsten Datentypen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Typ</th><th>Bedeutung</th><th>Beispiele</th></tr>
+    <tr><td><code>int</code></td><td>ganze Zahl (<i>integer</i>)</td><td><code>42</code>, <code>-7</code>, <code>0</code></td></tr>
+    <tr><td><code>float</code></td><td>Kommazahl (<i>floating point</i>) – mit <b>Punkt</b>!</td><td><code>3.14</code>, <code>-0.5</code>, <code>2.0</code></td></tr>
+    <tr><td><code>str</code></td><td>Text, Zeichenkette (<i>string</i>) – in Anführungszeichen</td><td><code>"Hallo"</code>, <code>'Python'</code>, <code>"42"</code></td></tr>
+    <tr><td><code>bool</code></td><td>Wahrheitswert (<i>boolean</i>)</td><td><code>True</code>, <code>False</code></td></tr>
+  </table></div>
+  <p>Mit <code>type()</code> fragst du Python nach dem Datentyp eines Wertes:</p>
+<textarea class="py" data-id="d-type">
+print(type(42))
+print(type(3.14))
+print(type("Hallo"))
+print(type(True))
+print(type("42"))
+</textarea>
+  <div class="note warn"><b>Komma oder Punkt?</b>Python verwendet die englische Schreibweise: <code>3.5</code> ist eine Kommazahl. <code>3,5</code> sind für Python <b>zwei</b> Werte (3 und 5) – das führt zu seltsamen Fehlern.</div>
+
+  <div class="widget box" data-widget="typegame"></div>
+
+  <h3>2.2 Rechnen mit Zahlen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Operator</th><th>Bedeutung</th><th>Beispiel</th><th>Ergebnis</th></tr>
+    <tr><td><code>+</code> <code>-</code> <code>*</code></td><td>Plus, Minus, Mal</td><td><code>7 * 2</code></td><td><code>14</code></td></tr>
+    <tr><td><code>/</code></td><td>Division – Ergebnis ist <b>immer float</b></td><td><code>7 / 2</code> · <code>8 / 4</code></td><td><code>3.5</code> · <code>2.0</code></td></tr>
+    <tr><td><code>//</code></td><td>Ganzzahldivision (Rest wird abgeschnitten)</td><td><code>7 // 2</code></td><td><code>3</code></td></tr>
+    <tr><td><code>%</code></td><td>Modulo: Rest der Division</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+    <tr><td><code>**</code></td><td>Potenz</td><td><code>2 ** 10</code></td><td><code>1024</code></td></tr>
+  </table></div>
+  <p>Es gilt <b>Punkt vor Strich</b>, und Klammern werden zuerst ausgerechnet: <code>2 + 3 * 4</code> ergibt 14, <code>(2 + 3) * 4</code> ergibt 20.</p>
+  <div class="note merke"><b>Merke: // und % gehören zusammen</b>Wie bei der schriftlichen Division in der Grundschule: <code>17 // 5</code> = 3 (wie oft passt 5 rein?) und <code>17 % 5</code> = 2 (was bleibt übrig?). Mit <code>% 2</code> testet man, ob eine Zahl gerade ist (Rest 0) – das brauchst du später oft!</div>
+
+  <div class="widget box" data-widget="calclab"></div>
+
+  <div class="predict box" data-id="d-p1" data-answer="3 1" data-explain="7 // 2 = 3 (Ganzzahldivision), 7 % 2 = 1 (Rest). print trennt beide Werte mit einem Leerzeichen.">
+<pre class="code">
+print(7 // 2, 7 % 2)
+</pre>
+  </div>
+  <div class="predict box" data-id="d-p2" data-answer="2.0" data-explain="Der Operator / liefert immer einen float – auch wenn die Division aufgeht.">
+<pre class="code">
+print(10 / 5)
+</pre>
+  </div>
+
+  <h3>2.3 Mit Texten (Strings) arbeiten</h3>
+  <p>Strings stehen in <code>"doppelten"</code> oder <code>'einfachen'</code> Anführungszeichen. Auch mit ihnen kann man „rechnen“:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Was?</th><th>Code</th><th>Ergebnis</th></tr>
+    <tr><td>Verketten (zusammenkleben)</td><td><code>"Haus" + "tür"</code></td><td><code>"Haustür"</code></td></tr>
+    <tr><td>Wiederholen</td><td><code>"Ha" * 3</code></td><td><code>"HaHaHa"</code></td></tr>
+    <tr><td>Länge</td><td><code>len("Python")</code></td><td><code>6</code></td></tr>
+    <tr><td>Einzelnes Zeichen (ab 0 gezählt)</td><td><code>"Python"[0]</code></td><td><code>"P"</code></td></tr>
+    <tr><td>Groß / klein</td><td><code>"Hallo".upper()</code></td><td><code>"HALLO"</code></td></tr>
+  </table></div>
+<textarea class="py" data-id="d-strings">
+vorname = "Ada"
+nachname = "Lovelace"
+ganz = vorname + " " + nachname
+print(ganz)
+print(len(ganz))
+print("Ha" * 3)
+print(ganz.upper())
+print(f"{vorname} hat {len(vorname)} Buchstaben.")
+</textarea>
+  <div class="predict box" data-id="d-p3" data-answer="34" data-explain="&quot;3&quot; und &quot;4&quot; sind Strings. + klebt Texte zusammen, es wird nicht gerechnet.">
+<pre class="code">
+print("3" + "4")
+</pre>
+  </div>
+
+  <h3>2.4 Wahrheitswerte (bool)</h3>
+  <p>Ein <code>bool</code> kennt nur zwei Werte: <code>True</code> und <code>False</code> (immer großgeschrieben!). Sie entstehen vor allem bei <b>Vergleichen</b>: <code>5 > 3</code> ergibt <code>True</code>, <code>2 == 7</code> ergibt <code>False</code>. In Kapitel 3 entscheiden diese Werte, welcher Programmteil ausgeführt wird.</p>
+
+  <h3>2.5 Typumwandlung</h3>
+  <p>Manchmal muss man einen Wert in einen anderen Typ umwandeln. Dafür heißen die Funktionen so wie die Typen:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Aufruf</th><th>Ergebnis</th><th>Bemerkung</th></tr>
+    <tr><td><code>int("42")</code></td><td><code>42</code></td><td>Text → ganze Zahl</td></tr>
+    <tr><td><code>float("2.5")</code></td><td><code>2.5</code></td><td>Text → Kommazahl</td></tr>
+    <tr><td><code>str(42)</code></td><td><code>"42"</code></td><td>Zahl → Text</td></tr>
+    <tr><td><code>int(3.9)</code></td><td><code>3</code></td><td>schneidet ab, rundet <b>nicht</b>! (Runden: <code>round(3.9)</code>)</td></tr>
+    <tr><td><code>float(7)</code></td><td><code>7.0</code></td><td></td></tr>
+    <tr><td><code>int("3.5")</code></td><td class="muted">ValueError</td><td>Text mit Punkt → erst <code>float()</code></td></tr>
+    <tr><td><code>int("abc")</code></td><td class="muted">ValueError</td><td>kein Zahltext</td></tr>
+  </table></div>
+  <div class="note warn"><b>Der häufigste Anfängerfehler</b><code>input()</code> liefert immer einen <b>String</b>. Wer damit rechnen will, muss umwandeln:<br><code>alter = int(input("Alter? "))</code> oder <code>preis = float(input("Preis? "))</code>.</div>
+  <p>Führe dieses Programm aus und lies die Fehlermeldung. Repariere es dann:</p>
+<textarea class="py" data-id="d-inputfehler" data-stdin="15">
+alter = input("Wie alt bist du? ")
+print("In 5 Jahren bist du", alter + 5)
+</textarea>
+  <div class="predict box" data-id="d-p4" data-answer="5" data-explain="int(4.9) schneidet die Nachkommastellen ab → 4. Dann 4 + 1 = 5.">
+<pre class="code">
+print(int(4.9) + 1)
+</pre>
+  </div>
+
+  <h3>Quiz: Datentypen</h3>
+  <div class="quiz box" data-quiz="datentypen"></div>
+
+  <h3>Aufgaben</h3>
+  <div class="task" data-task="d-alter"></div>
+  <div class="task" data-task="d-fahrenheit"></div>
+  <div class="task" data-task="d-zeit"></div>
+
+  <div class="ch-nav"><button class="btn ghost" data-go="variablen">← Variablen</button><button class="btn" data-go="verzweigung">Weiter: Verzweigungen →</button></div>
+</section>
+
+<!-- ===================== 3 VERZWEIGUNG ===================== -->
+<section class="chapter" id="verzweigung" hidden>
+  <div class="ch-hero" data-icon="🔀">
+    <div class="ch-num">Kapitel 3</div>
+    <h2>Verzweigungen</h2>
+    <p>Programme sollen Entscheidungen treffen: <i>Wenn</i> das Passwort stimmt, dann einloggen – <i>sonst</i> Fehlermeldung. Dafür gibt es <code>if</code>, <code>elif</code> und <code>else</code>.</p>
+    <div class="goals"><b>🎯 Lernziele</b><ul>
+      <li>Du kennst die Vergleichsoperatoren und weißt, dass sie <code>True</code>/<code>False</code> liefern.</li>
+      <li>Du kannst ein- und mehrseitige Verzweigungen mit <code>if</code>/<code>elif</code>/<code>else</code> schreiben.</li>
+      <li>Du verstehst, warum Einrückung und Reihenfolge wichtig sind.</li>
+      <li>Du kannst Bedingungen mit <code>and</code>, <code>or</code> und <code>not</code> verknüpfen.</li>
+    </ul></div>
+  </div>
+
+  <h3>3.1 Vergleichsoperatoren</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Operator</th><th>Bedeutung</th><th>Beispiel</th><th>Ergebnis</th></tr>
+    <tr><td><code>==</code></td><td>gleich</td><td><code>5 == 5</code></td><td><span class="val-T">True</span></td></tr>
+    <tr><td><code>!=</code></td><td>ungleich</td><td><code>5 != 5</code></td><td><span class="val-F">False</span></td></tr>
+    <tr><td><code>&lt;</code> / <code>&gt;</code></td><td>kleiner / größer</td><td><code>3 &lt; 8</code></td><td><span class="val-T">True</span></td></tr>
+    <tr><td><code>&lt;=</code> / <code>&gt;=</code></td><td>kleiner gleich / größer gleich</td><td><code>8 &gt;= 8</code></td><td><span class="val-T">True</span></td></tr>
+  </table></div>
+  <div class="note warn"><b>= oder ==?</b>Ein Gleichheitszeichen <code>=</code> <b>speichert</b> einen Wert. Zwei Gleichheitszeichen <code>==</code> <b>vergleichen</b>. <code>if x = 5:</code> ist ein Syntaxfehler!</div>
+<textarea class="py" data-id="z-vergleich">
+alter = 16
+print(alter >= 18)
+print(alter == 16)
+print(alter != 16)
+print("Apfel" == "apfel")
+print(3 < 7 < 10)
+</textarea>
+
+  <h3>3.2 Wenn … sonst: if und else</h3>
+  <svg class="flow" viewBox="0 0 360 262" role="img" aria-label="Flussdiagramm einer if-else-Verzweigung">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <line x1="180" y1="6" x2="180" y2="36" marker-end="url(#ar)"/>
+      <polygon points="180,40 285,82 180,124 75,82" class="f-cond"/>
+      <path d="M75,82 H50 V150" marker-end="url(#ar)"/>
+      <path d="M285,82 H310 V150" marker-end="url(#ar)"/>
+      <rect x="4" y="153" width="94" height="42" rx="9" class="f-yes"/>
+      <rect x="262" y="153" width="94" height="42" rx="9" class="f-no"/>
+      <path d="M51,195 V222 H180"/><path d="M309,195 V222 H180"/>
+      <line x1="180" y1="222" x2="180" y2="252" marker-end="url(#ar)"/>
+    </g>
+    <text x="180" y="87" text-anchor="middle" class="mono">alter &gt;= 18 ?</text>
+    <text x="40" y="74" text-anchor="middle" style="font-weight:700">True</text>
+    <text x="322" y="74" text-anchor="middle" style="font-weight:700">False</text>
+    <text x="51" y="179" text-anchor="middle">if-Block</text>
+    <text x="309" y="179" text-anchor="middle">else-Block</text>
+    <text x="196" y="246">weiter im Programm</text>
+  </svg>
+  <p>Nach der Bedingung kommt ein <b>Doppelpunkt</b>. Alle Zeilen, die zum Block gehören, werden <b>eingerückt</b> (4 Leerzeichen oder <kbd>Tab</kbd>). Die erste nicht eingerückte Zeile gehört wieder zum Hauptprogramm.</p>
+<textarea class="py" data-id="z-ifelse" data-stdin="16">
+alter = int(input("Wie alt bist du? "))
+if alter >= 18:
+    print("Du darfst den Autoführerschein machen.")
+else:
+    print("Noch", 18 - alter, "Jahre warten.")
+print("Programmende")
+</textarea>
+  <div class="note tipp"><b>Ausprobieren</b>Ändere die Eingabe auf 18 oder 25 und führe das Programm erneut aus. Nutze auch 👣, um zu sehen, welche Zeilen übersprungen werden.</div>
+  <p>Der <code>else</code>-Teil ist optional. Ohne ihn passiert einfach nichts, wenn die Bedingung falsch ist:</p>
+  <div class="predict box" data-id="z-p1" data-answer="fertig" data-explain="4 > 5 ist False, also wird der eingerückte Block übersprungen. print(&quot;fertig&quot;) ist nicht eingerückt und wird immer ausgeführt.">
+<pre class="code">
+x = 4
+if x > 5:
+    print("groß")
+print("fertig")
+</pre>
+  </div>
+
+  <h3>3.3 Mehrere Fälle: elif</h3>
+  <p>Mit <code>elif</code> („else if“) prüfst du weitere Bedingungen. Python geht <b>von oben nach unten</b> und führt nur den <b>ersten</b> Block aus, dessen Bedingung wahr ist. Alle weiteren werden übersprungen – selbst wenn sie auch wahr wären.</p>
+  <div class="widget box" data-widget="condtracker"></div>
+  <div class="note merke"><b>Merke: Reihenfolge zählt!</b>Bei <code>elif</code>-Ketten mit <code>&gt;=</code> fängst du mit der <b>strengsten</b> Bedingung (größter Wert) an. Aktiviere oben „Reihenfolge vertauschen“, um zu sehen, was sonst passiert.</div>
+  <div class="predict box" data-id="z-p2" data-answer="A" data-explain="15 > 10 ist wahr → A wird ausgegeben. Die elif-Bedingung (15 > 5) wäre auch wahr, wird aber gar nicht mehr geprüft.">
+<pre class="code">
+x = 15
+if x > 10:
+    print("A")
+elif x > 5:
+    print("B")
+else:
+    print("C")
+</pre>
+  </div>
+
+  <h3>3.4 Bedingungen verknüpfen: and, or, not</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Operator</th><th>ist True, wenn …</th><th>Beispiel</th></tr>
+    <tr><td><code>and</code></td><td><b>beide</b> Seiten True sind</td><td><code>alter &gt;= 13 and alter &lt;= 19</code> (Teenager)</td></tr>
+    <tr><td><code>or</code></td><td><b>mindestens eine</b> Seite True ist</td><td><code>tag == "Sa" or tag == "So"</code> (Wochenende)</td></tr>
+    <tr><td><code>not</code></td><td>der Wert False ist (dreht um)</td><td><code>not regen</code></td></tr>
+  </table></div>
+  <div class="widget box" data-widget="logiclab"></div>
+  <div class="note info"><b>Python-Besonderheit</b>Statt <code>alter &gt;= 13 and alter &lt;= 19</code> darfst du in Python auch <code>13 &lt;= alter &lt;= 19</code> schreiben – wie in Mathe.</div>
+  <div class="predict box" data-id="z-p3" data-answer="True" data-explain="not b ist not False = True. a and True ist True and True = True.">
+<pre class="code">
+a = True
+b = False
+print(a and not b)
+</pre>
+  </div>
+
+  <h3>3.5 Verschachtelte Verzweigungen</h3>
+  <p>Innerhalb eines Blocks darf wieder ein <code>if</code> stehen. Dann wird entsprechend <b>tiefer</b> eingerückt:</p>
+<textarea class="py" data-id="z-nested" data-stdin="ja&#10;14">
+hat_ticket = input("Hast du ein Ticket? (ja/nein) ")
+if hat_ticket == "ja":
+    alter = int(input("Wie alt bist du? "))
+    if alter >= 16:
+        print("Viel Spaß beim Konzert!")
+    else:
+        print("Nur mit Begleitung eines Erwachsenen.")
+else:
+    print("Ohne Ticket kein Einlass.")
+</textarea>
+
+  <h3>3.6 Typische Fehler</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Fehler</th><th>Falsch</th><th>Richtig</th></tr>
+    <tr><td>Doppelpunkt vergessen</td><td><code>if x &gt; 3</code></td><td><code>if x &gt; 3:</code></td></tr>
+    <tr><td>= statt ==</td><td><code>if x = 3:</code></td><td><code>if x == 3:</code></td></tr>
+    <tr><td>Nicht eingerückt</td><td colspan="2">Nach jeder Zeile mit <code>:</code> muss mindestens eine eingerückte Zeile folgen → sonst <code>IndentationError</code>.</td></tr>
+    <tr><td>Vergleich mit Text statt Zahl</td><td><code>if input("?") &gt; 5:</code></td><td><code>if int(input("?")) &gt; 5:</code></td></tr>
+    <tr><td><code>or</code> falsch benutzt</td><td><code>if tag == "Sa" or "So":</code></td><td><code>if tag == "Sa" or tag == "So":</code></td></tr>
+  </table></div>
+
+  <h3>Quiz: Verzweigungen</h3>
+  <div class="quiz box" data-quiz="verzweigung"></div>
+
+  <h3>Aufgaben</h3>
+  <div class="task" data-task="z-gerade"></div>
+  <div class="task" data-task="z-kino"></div>
+  <div class="task" data-task="z-bug"></div>
+  <div class="task" data-task="z-schaltjahr"></div>
+
+  <div class="ch-nav"><button class="btn ghost" data-go="datentypen">← Datentypen</button><button class="btn" data-go="schleifen">Weiter: Schleifen →</button></div>
+</section>
+
+<!-- ===================== 4 SCHLEIFEN ===================== -->
+<section class="chapter" id="schleifen" hidden>
+  <div class="ch-hero" data-icon="🔁">
+    <div class="ch-num">Kapitel 4</div>
+    <h2>Schleifen</h2>
+    <p>Computer sind unschlagbar darin, Dinge <b>oft</b> zu wiederholen. Mit Schleifen schreibst du etwas einmal – und Python führt es 10-, 100- oder 1 000 000-mal aus.</p>
+    <div class="goals"><b>🎯 Lernziele</b><ul>
+      <li>Du kannst <code>for</code>-Schleifen mit <code>range()</code> schreiben und vorhersagen, wie oft sie laufen.</li>
+      <li>Du kennst das Summen- und Zählmuster (Akkumulator).</li>
+      <li>Du kannst <code>while</code>-Schleifen schreiben und Endlosschleifen vermeiden.</li>
+      <li>Du weißt, wann <code>for</code> und wann <code>while</code> passt, und kennst <code>break</code>/<code>continue</code>.</li>
+    </ul></div>
+  </div>
+
+  <h3>4.1 Warum Schleifen?</h3>
+  <div class="two">
+    <div><div class="lbl">Ohne Schleife</div>
+<pre class="code">
+print(1)
+print(2)
+print(3)
+print(4)
+print(5)
+# ... und bis 100??
+</pre></div>
+    <div><div class="lbl">Mit Schleife</div>
+<pre class="code">
+for i in range(1, 101):
+    print(i)
+</pre></div>
+  </div>
+
+  <h3>4.2 Die for-Schleife mit range()</h3>
+  <p>Eine <code>for</code>-Schleife führt den eingerückten Block für jeden Wert einer Folge einmal aus. Die <b>Laufvariable</b> (hier <code>i</code>) bekommt dabei nacheinander jeden Wert. <code>range()</code> erzeugt Zahlenfolgen:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Aufruf</th><th>erzeugt</th><th>Bedeutung</th></tr>
+    <tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td><td>von 0 bis <b>vor</b> 5</td></tr>
+    <tr><td><code>range(1, 6)</code></td><td>1, 2, 3, 4, 5</td><td>von Start bis <b>vor</b> Stopp</td></tr>
+    <tr><td><code>range(0, 20, 5)</code></td><td>0, 5, 10, 15</td><td>mit Schrittweite 5</td></tr>
+    <tr><td><code>range(10, 0, -3)</code></td><td>10, 7, 4, 1</td><td>rückwärts</td></tr>
+  </table></div>
+  <div class="note merke"><b>Merke: Der Stoppwert ist nie dabei!</b><code>range(1, 6)</code> endet bei 5. Die Anzahl der Durchläufe ist (bei Schrittweite 1) <b>Stopp − Start</b>.</div>
+  <div class="widget box" data-widget="rangeexp"></div>
+<textarea class="py" data-id="s-quadrat">
+for i in range(1, 6):
+    print(i, "zum Quadrat ist", i * i)
+print("Fertig!")
+</textarea>
+  <div class="predict box" data-id="s-p1" data-answer="0&#10;1&#10;2" data-explain="range(3) erzeugt 0, 1, 2 – also drei Durchläufe, beginnend bei 0.">
+<pre class="code">
+for i in range(3):
+    print(i)
+</pre>
+  </div>
+  <div class="predict box" data-id="s-p2" data-answer="10&#10;6&#10;2" data-explain="Start 10, Schritt −4: 10, 6, 2. Der nächste Wert −2 läge schon hinter dem Stoppwert 0.">
+<pre class="code">
+for i in range(10, 0, -4):
+    print(i)
+</pre>
+  </div>
+
+  <h3>4.3 Das Summen-Muster (Akkumulator)</h3>
+  <p>Eines der wichtigsten Muster überhaupt: Eine Variable wird <b>vor</b> der Schleife auf einen Startwert gesetzt und <b>in</b> der Schleife immer weiter verändert. Schau dir mit 👣 an, wie <code>summe</code> wächst:</p>
+<textarea class="py" data-id="s-summe-demo">
+summe = 0
+for zahl in range(1, 6):
+    summe = summe + zahl
+print("Summe:", summe)
+</textarea>
+  <div class="tbl-wrap"><table>
+    <tr><th>Muster</th><th>Startwert</th><th>in der Schleife</th></tr>
+    <tr><td>Summe bilden</td><td><code>summe = 0</code></td><td><code>summe += wert</code></td></tr>
+    <tr><td>Zählen</td><td><code>anzahl = 0</code></td><td><code>if bedingung: anzahl += 1</code></td></tr>
+    <tr><td>Produkt bilden</td><td><code>produkt = 1</code></td><td><code>produkt *= wert</code></td></tr>
+    <tr><td>Text aufbauen</td><td><code>text = ""</code></td><td><code>text += zeichen</code></td></tr>
+  </table></div>
+  <div class="note warn"><b>Typischer Fehler</b>Steht <code>summe = 0</code> <b>in</b> der Schleife, wird die Summe bei jedem Durchlauf wieder auf 0 gesetzt. Startwerte gehören <b>vor</b> die Schleife!</div>
+  <div class="predict box" data-id="s-p3" data-answer="6" data-explain="s = 0 + 1 + 2 + 3 = 6. range(1, 4) liefert 1, 2, 3.">
+<pre class="code">
+s = 0
+for k in range(1, 4):
+    s += k
+print(s)
+</pre>
+  </div>
+
+  <h3>4.4 for-Schleife über Texte</h3>
+  <p>Eine <code>for</code>-Schleife kann auch jedes <b>Zeichen</b> eines Strings durchlaufen (und in Kapitel 5 jedes Element einer Liste):</p>
+<textarea class="py" data-id="s-string">
+wort = "Python"
+for buchstabe in wort:
+    print(buchstabe, "->", buchstabe.upper() * 3)
+</textarea>
+
+  <h3>4.5 Die while-Schleife</h3>
+  <p>Eine <code>while</code>-Schleife wiederholt ihren Block, <b>solange</b> eine Bedingung wahr ist. Sie ist ideal, wenn du vorher <b>nicht weißt</b>, wie oft wiederholt werden muss.</p>
+<textarea class="py" data-id="s-zinsen">
+guthaben = 100.0
+jahre = 0
+while guthaben < 200:
+    guthaben = guthaben * 1.05
+    jahre += 1
+print("Nach", jahre, "Jahren:", round(guthaben, 2), "Euro")
+</textarea>
+  <p>Sehr praktisch ist <code>while</code> auch, um Eingaben zu prüfen – es wird so lange gefragt, bis die Eingabe passt:</p>
+<textarea class="py" data-id="s-eingabe" data-stdin="15&#10;0&#10;7">
+zahl = int(input("Zahl von 1 bis 10: "))
+while zahl < 1 or zahl > 10:
+    zahl = int(input("Ungültig! Nochmal: "))
+print("Danke, du hast", zahl, "gewählt.")
+</textarea>
+  <div class="note warn"><b>Vorsicht: Endlosschleife!</b>Wenn sich in der Schleife nichts ändert, was die Bedingung beeinflusst, bleibt sie für immer wahr. In diesem Lernmaterial wird ein Programm nach einigen Sekunden automatisch abgebrochen.</div>
+  <div class="predict box" data-id="s-p4" data-answer="-2" data-explain="n: 10 → 7 → 4 → 1 → −2. Erst bei −2 ist n > 0 falsch, also endet die Schleife.">
+<pre class="code">
+n = 10
+while n > 0:
+    n -= 3
+print(n)
+</pre>
+  </div>
+
+  <h3>4.6 for oder while?</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th></th><th><code>for</code></th><th><code>while</code></th></tr>
+    <tr><td>Wann?</td><td>Anzahl der Durchläufe ist bekannt bzw. eine Folge wird durchlaufen</td><td>Wiederholen, <b>solange</b> eine Bedingung gilt; Anzahl unbekannt</td></tr>
+    <tr><td>Beispiele</td><td>10-mal etwas tun, alle Zahlen von 1 bis n, jedes Zeichen eines Wortes</td><td>Raten bis richtig, Eingabe prüfen, bis Guthaben verdoppelt</td></tr>
+    <tr><td>Gefahr</td><td>kaum</td><td>Endlosschleife, wenn sich die Bedingung nie ändert</td></tr>
+  </table></div>
+  <p>Jede <code>for</code>-Schleife lässt sich auch mit <code>while</code> schreiben – nur länger:</p>
+  <div class="two">
+<pre class="code">
+for i in range(1, 4):
+    print(i)
+</pre>
+<pre class="code">
+i = 1
+while i &lt; 4:
+    print(i)
+    i += 1
+</pre>
+  </div>
+
+  <h3>4.7 break und continue</h3>
+  <p><code>break</code> beendet die Schleife <b>sofort</b>. <code>continue</code> überspringt den <b>Rest des aktuellen Durchlaufs</b> und macht mit dem nächsten weiter.</p>
+<textarea class="py" data-id="s-break">
+# Erste Zahl über 50, die durch 7 teilbar ist
+for zahl in range(51, 100):
+    if zahl % 7 == 0:
+        print("Gefunden:", zahl)
+        break
+
+# Alle Zahlen von 1 bis 10 außer den Vielfachen von 3
+for zahl in range(1, 11):
+    if zahl % 3 == 0:
+        continue
+    print(zahl, end=" ")
+</textarea>
+
+  <h3>4.8 Verschachtelte Schleifen</h3>
+  <p>Eine Schleife in einer Schleife: Die innere läuft bei <b>jedem</b> Durchlauf der äußeren komplett durch.</p>
+<textarea class="py" data-id="s-nested">
+for zeile in range(1, 4):
+    for spalte in range(1, 4):
+        print(zeile * spalte, end="\t")
+    print()   # Zeilenumbruch nach jeder Zeile
+</textarea>
+  <div class="note tipp"><b>Mini-Herausforderung</b>Ändere das Programm so, dass das komplette kleine Einmaleins (1 bis 10) als Tabelle erscheint.</div>
+
+  <h3>Quiz: Schleifen</h3>
+  <div class="quiz box" data-quiz="schleifen"></div>
+
+  <h3>Aufgaben</h3>
+  <div class="task" data-task="s-reihe"></div>
+  <div class="task" data-task="s-summe"></div>
+  <div class="task" data-task="s-countdown"></div>
+  <div class="task" data-task="s-endlos"></div>
+  <div class="task" data-task="s-teiler"></div>
+  <div class="task" data-task="s-treppe"></div>
+
+  <div class="ch-nav"><button class="btn ghost" data-go="verzweigung">← Verzweigungen</button><button class="btn" data-go="listen">Weiter: Listen →</button></div>
+</section>
+
+<!-- ===================== 5 LISTEN ===================== -->
+<section class="chapter" id="listen" hidden>
+  <div class="ch-hero" data-icon="📋">
+    <div class="ch-num">Kapitel 5</div>
+    <h2>Listen</h2>
+    <p>30 Noten in 30 Variablen speichern? Lieber nicht. Eine <b>Liste</b> speichert beliebig viele Werte unter einem einzigen Namen – in einer festen Reihenfolge.</p>
+    <div class="goals"><b>🎯 Lernziele</b><ul>
+      <li>Du kannst Listen anlegen und über Indizes (auch negative) auf Elemente zugreifen.</li>
+      <li>Du kannst Listen mit Slicing, <code>append</code>, <code>insert</code>, <code>remove</code>, <code>pop</code> und <code>sort</code> bearbeiten.</li>
+      <li>Du kannst Listen mit Schleifen durchlaufen und auswerten (Summe, Maximum, Filtern).</li>
+      <li>Du kannst Listen mit einer Schleife Schritt für Schritt aufbauen.</li>
+    </ul></div>
+  </div>
+
+  <h3>5.1 Listen anlegen</h3>
+  <p>Eine Liste steht in <b>eckigen Klammern</b>, die Elemente werden durch Kommas getrennt. Sie kann Zahlen, Texte oder auch gemischte Werte enthalten.</p>
+<textarea class="py" data-id="l-anlegen">
+noten = [2, 1, 3, 2, 4]
+obst = ["Apfel", "Banane", "Kirsche"]
+gemischt = [42, "Hallo", 3.14, True]
+leer = []
+print(noten)
+print(obst)
+print("Anzahl Obstsorten:", len(obst))
+print("Leere Liste hat Länge", len(leer))
+</textarea>
+
+  <h3>5.2 Zugriff über den Index</h3>
+  <p>Jedes Element hat eine Position, den <b>Index</b>. Gezählt wird ab <b>0</b>! Mit negativen Indizes zählst du von hinten: <code>-1</code> ist das letzte Element.</p>
+  <div class="note merke"><b>Merke</b>Erstes Element: <code>liste[0]</code> · Letztes Element: <code>liste[-1]</code> oder <code>liste[len(liste) - 1]</code>. Ein Index, den es nicht gibt, führt zum <code>IndexError</code>.</div>
+
+  <h3>5.3 Ausschnitte: Slicing</h3>
+  <p>Mit <code>liste[start:stopp]</code> bekommst du einen Ausschnitt als neue Liste. Wie bei <code>range()</code> ist der Stoppwert <b>nicht</b> enthalten. Lässt du Start oder Stopp weg, geht es vom Anfang bzw. bis zum Ende. Optional gibt es eine Schrittweite: <code>liste[::2]</code> nimmt jedes zweite Element, <code>liste[::-1]</code> dreht die Liste um.</p>
+  <p>Im Listen-Labor kannst du Index, Slicing und alle Listen-Methoden direkt ausprobieren:</p>
+  <div class="widget box" data-widget="listlab"></div>
+
+  <div class="predict box" data-id="l-p1" data-answer="17" data-explain="zahlen[1] ist 8 (zweites Element), zahlen[-1] ist 9 (letztes). 8 + 9 = 17.">
+<pre class="code">
+zahlen = [5, 8, 2, 9]
+print(zahlen[1] + zahlen[-1])
+</pre>
+  </div>
+  <div class="predict box" data-id="l-p2" data-answer="['b', 'c']" data-explain="Index 1 ist &quot;b&quot;, Index 3 wäre &quot;d&quot; – aber der Stoppwert ist nicht enthalten. Python gibt Listen mit eckigen Klammern und Strings in einfachen Anführungszeichen aus.">
+<pre class="code">
+x = ["a", "b", "c", "d", "e"]
+print(x[1:3])
+</pre>
+  </div>
+
+  <h3>5.4 Listen verändern</h3>
+  <p>Anders als Strings sind Listen <b>veränderbar</b>. Die wichtigsten Befehle:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Befehl</th><th>Wirkung</th></tr>
+    <tr><td><code>liste[i] = wert</code></td><td>Element an Position i ersetzen</td></tr>
+    <tr><td><code>liste.append(wert)</code></td><td>Wert <b>hinten anhängen</b></td></tr>
+    <tr><td><code>liste.insert(i, wert)</code></td><td>Wert an Position i einfügen (Rest rutscht nach hinten)</td></tr>
+    <tr><td><code>liste.remove(wert)</code></td><td>das <b>erste</b> Vorkommen von wert löschen (ValueError, wenn nicht vorhanden)</td></tr>
+    <tr><td><code>liste.pop()</code> / <code>liste.pop(i)</code></td><td>letztes / i-tes Element entfernen und <b>zurückgeben</b></td></tr>
+    <tr><td><code>liste.sort()</code></td><td>Liste aufsteigend sortieren (<code>sort(reverse=True)</code>: absteigend)</td></tr>
+    <tr><td><code>liste.reverse()</code></td><td>Reihenfolge umdrehen</td></tr>
+    <tr><td><code>wert in liste</code></td><td><code>True</code>, wenn wert in der Liste vorkommt</td></tr>
+    <tr><td><code>liste.index(wert)</code> / <code>liste.count(wert)</code></td><td>Position des ersten Vorkommens / Anzahl der Vorkommen</td></tr>
+  </table></div>
+<textarea class="py" data-id="l-methoden">
+einkauf = ["Milch", "Brot"]
+einkauf.append("Käse")
+einkauf.insert(0, "Eier")
+print(einkauf)
+einkauf.remove("Brot")
+letztes = einkauf.pop()
+print("Entfernt:", letztes)
+print(einkauf)
+print("Milch" in einkauf, "Butter" in einkauf)
+</textarea>
+  <div class="predict box" data-id="l-p3" data-answer="[0, 1, 2, 3]" data-explain="Nach append ist die Liste [3, 1, 2, 0], sort() ordnet sie aufsteigend.">
+<pre class="code">
+l = [3, 1, 2]
+l.append(0)
+l.sort()
+print(l)
+</pre>
+  </div>
+
+  <h3>5.5 Listen durchlaufen</h3>
+  <p>Mit <code>for element in liste:</code> bekommst du jedes Element nacheinander. Brauchst du zusätzlich die Position, durchläufst du die Indizes mit <code>range(len(liste))</code>.</p>
+  <div class="two">
+<pre class="code">
+obst = ["Apfel", "Kiwi", "Mango"]
+for frucht in obst:
+    print(frucht)
+</pre>
+<pre class="code">
+obst = ["Apfel", "Kiwi", "Mango"]
+for i in range(len(obst)):
+    print(i, obst[i])
+</pre>
+  </div>
+  <p>Damit lassen sich Listen auswerten – hier mit dem Summen-Muster aus Kapitel 4:</p>
+<textarea class="py" data-id="l-schnitt-demo">
+temperaturen = [12.5, 15.0, 9.5, 18.0, 14.5]
+summe = 0
+for t in temperaturen:
+    summe += t
+durchschnitt = summe / len(temperaturen)
+print("Durchschnitt:", durchschnitt)
+
+# Maximum selbst suchen:
+hoechste = temperaturen[0]
+for t in temperaturen:
+    if t > hoechste:
+        hoechste = t
+print("Höchste Temperatur:", hoechste)
+</textarea>
+  <div class="note info"><b>Abkürzungen</b>Python hat dafür auch fertige Funktionen: <code>sum(liste)</code>, <code>min(liste)</code>, <code>max(liste)</code>, <code>sorted(liste)</code>. Trotzdem solltest du die Schleifen-Varianten können – sie sind die Grundlage vieler Algorithmen und Klausuraufgaben.</div>
+
+  <h3>5.6 Listen aufbauen</h3>
+  <p>Oft startet man mit einer <b>leeren Liste</b> und hängt in einer Schleife Elemente an. Mit einem <code>if</code> lässt sich dabei filtern:</p>
+<textarea class="py" data-id="l-aufbau">
+quadrate = []
+for i in range(1, 8):
+    quadrate.append(i * i)
+print("Quadratzahlen:", quadrate)
+
+gerade = []
+for q in quadrate:
+    if q % 2 == 0:
+        gerade.append(q)
+print("Davon gerade:", gerade)
+</textarea>
+
+  <h3>5.7 Achtung: Zwei Namen, eine Liste</h3>
+  <p>Bei <code>b = a</code> wird eine Liste <b>nicht kopiert</b>. Beide Namen zeigen auf <b>dieselbe</b> Liste!</p>
+  <div class="predict box" data-id="l-p4" data-answer="[1, 2, 3, 4]" data-explain="a und b sind nur zwei Namen für dieselbe Liste. Wer über b etwas anhängt, verändert auch das, was man über a sieht. Eine echte Kopie bekommt man mit b = a.copy().">
+<pre class="code">
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)
+</pre>
+  </div>
+
+  <h3>Quiz: Listen</h3>
+  <div class="quiz box" data-quiz="listen"></div>
+
+  <h3>Aufgaben</h3>
+  <div class="task" data-task="l-schnitt"></div>
+  <div class="task" data-task="l-max"></div>
+  <div class="task" data-task="l-gerade"></div>
+  <div class="task" data-task="l-bug"></div>
+  <div class="task" data-task="l-einkauf"></div>
+
+  <div class="ch-nav"><button class="btn ghost" data-go="schleifen">← Schleifen</button><button class="btn" data-go="projekte">Weiter: Projekte →</button></div>
+</section>
+
+<!-- ===================== 6 PROJEKTE ===================== -->
+<section class="chapter" id="projekte" hidden>
+  <div class="ch-hero" data-icon="🚀">
+    <div class="ch-num">Kapitel 6</div>
+    <h2>Projekte: Alles zusammen</h2>
+    <p>Jetzt kombinierst du alles: Variablen, Datentypen, Verzweigungen, Schleifen und Listen. Die Projekte sind etwas größer – plane erst, dann programmiere.</p>
+    <div class="goals"><b>🧭 So gehst du vor</b><ul>
+      <li><b>Verstehen:</b> Was wird eingegeben, was soll herauskommen? Spiele ein Beispiel auf Papier durch.</li>
+      <li><b>Planen:</b> Welche Variablen brauche ich? Brauche ich eine Schleife? Welche Bedingungen?</li>
+      <li><b>Klein anfangen:</b> Erst einen Teil programmieren, ausführen, dann erweitern.</li>
+      <li><b>Testen:</b> Mit 👣 Schritte nachvollziehen, mit ✅ Prüfen automatisch testen.</li>
+    </ul></div>
+  </div>
+  <div class="task" data-task="p-fizzbuzz"></div>
+  <div class="task" data-task="p-vokale"></div>
+  <div class="task" data-task="p-raten"></div>
+  <div class="task" data-task="p-palindrom"></div>
+  <div class="task" data-task="p-temperatur"></div>
+  <div class="task" data-task="p-passwort"></div>
+
+  <div class="note tipp"><b>Zum Weiterspielen: echtes Zahlenraten</b>Mit dem Modul <code>random</code> wählt der Computer eine Zufallszahl. Setze in deinem Zahlenraten-Programm die erste Zeile auf <code>import random</code> und <code>geheim = random.randint(1, 100)</code> – und gib im Eingabefeld mehrere Tipps ein.</div>
+
+  <div class="ch-nav"><button class="btn ghost" data-go="listen">← Listen</button><button class="btn" data-go="test">Weiter: Abschlusstest →</button></div>
+</section>
+
+<!-- ===================== ABSCHLUSSTEST ===================== -->
+<section class="chapter" id="test" hidden>
+  <div class="ch-hero" data-icon="🏁">
+    <div class="ch-num">Abschlusstest</div>
+    <h2>Teste dein Wissen</h2>
+    <p>15 zufällig ausgewählte Fragen aus allen Kapiteln. Bei jedem Durchgang kommen andere Fragen. Am Ende siehst du, welche Themen du noch einmal wiederholen solltest.</p>
+  </div>
+  <div class="box" id="testBox"></div>
+  <div class="ch-nav"><button class="btn ghost" data-go="projekte">← Projekte</button><button class="btn" data-go="spick">Weiter: Spickzettel →</button></div>
+</section>
+
+<!-- ===================== SPICKZETTEL ===================== -->
+<section class="chapter" id="spick" hidden>
+  <div class="ch-hero" data-icon="📝">
+    <div class="ch-num">Zum Nachschlagen</div>
+    <h2>Spickzettel</h2>
+    <p>Das Wichtigste auf einen Blick. <button class="btn sm ghost no-print" onclick="window.print()">🖨 Drucken</button></p>
+  </div>
+  <div class="cheat" style="margin-top:14px">
+    <div class="box"><h4>📦 Variablen & Ausgabe</h4>
+<pre class="code">
+x = 5              # Zuweisung
+x = x + 1          # x ist jetzt 6
+x += 1             # Kurzform
+a, b = b, a        # tauschen
+print("x =", x)
+print(f"x ist {x}")
+name = input("Name? ")   # immer str!
+</pre></div>
+    <div class="box"><h4>🔢 Datentypen</h4>
+<pre class="code">
+42        # int
+3.14      # float
+"Hallo"   # str
+True      # bool
+type(x)   # Typ abfragen
+int("7")  # -> 7
+float("2.5")  # -> 2.5
+str(7)    # -> "7"
+</pre></div>
+    <div class="box"><h4>➗ Operatoren</h4>
+<pre class="code">
+7 / 2     # 3.5  (immer float)
+7 // 2    # 3    (ganzzahlig)
+7 % 2     # 1    (Rest)
+2 ** 3    # 8    (Potenz)
+"Ha" * 3  # "HaHaHa"
+"a" + "b" # "ab"
+len("abc")  # 3
+</pre></div>
+    <div class="box"><h4>🔀 Verzweigung</h4>
+<pre class="code">
+if x > 10:
+    print("groß")
+elif x > 5:
+    print("mittel")
+else:
+    print("klein")
+# == != &lt; &gt; &lt;= &gt;=
+# and  or  not
+</pre></div>
+    <div class="box"><h4>🔁 Schleifen</h4>
+<pre class="code">
+for i in range(5):       # 0..4
+    print(i)
+for i in range(2, 10, 2): # 2,4,6,8
+    print(i)
+while x > 0:
+    x -= 1
+break     # Schleife beenden
+continue  # nächster Durchlauf
+</pre></div>
+    <div class="box"><h4>📋 Listen</h4>
+<pre class="code">
+l = [3, 1, 2]
+l[0]        # 3 (erstes)
+l[-1]       # 2 (letztes)
+l[0:2]      # [3, 1]
+l.append(4) # hinten anhängen
+l.insert(0, 9)
+l.remove(1) # Wert löschen
+l.pop()     # letztes entfernen
+l.sort()
+len(l), sum(l), min(l), max(l)
+for x in l:
+    print(x)
+</pre></div>
+  </div>
+
+  <h3>Häufige Fehlermeldungen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Fehler</th><th>Bedeutung</th><th>Typische Ursache</th></tr>
+    <tr><td><code>SyntaxError</code></td><td>Python versteht die Schreibweise nicht</td><td>Doppelpunkt, Klammer oder Anführungszeichen fehlt; <code>=</code> statt <code>==</code></td></tr>
+    <tr><td><code>IndentationError</code></td><td>Einrückung stimmt nicht</td><td>Block nach <code>:</code> nicht eingerückt oder Einrückung uneinheitlich</td></tr>
+    <tr><td><code>NameError</code></td><td>Name ist unbekannt</td><td>Tippfehler, Groß-/Kleinschreibung, Variable noch nicht angelegt, Anführungszeichen vergessen</td></tr>
+    <tr><td><code>TypeError</code></td><td>Typen passen nicht zusammen</td><td><code>"5" + 3</code> – Eingabe nicht mit <code>int()</code> umgewandelt</td></tr>
+    <tr><td><code>ValueError</code></td><td>Wert hat falsches Format</td><td><code>int("drei")</code>, <code>int("3.5")</code>, <code>remove()</code> eines nicht vorhandenen Werts</td></tr>
+    <tr><td><code>IndexError</code></td><td>Index außerhalb der Liste</td><td>Zählung beginnt bei 0; letzter Index ist <code>len(l) - 1</code></td></tr>
+    <tr><td><code>ZeroDivisionError</code></td><td>Division durch 0</td><td>z. B. Durchschnitt einer leeren Liste</td></tr>
+  </table></div>
+
+  <h3>Glossar</h3>
+  <dl class="gloss">
+    <dt>Variable</dt><dd>Name, unter dem ein Wert gespeichert wird.</dd>
+    <dt>Zuweisung</dt><dd>Speichern eines Werts in einer Variable mit <code>=</code>.</dd>
+    <dt>Datentyp</dt><dd>Art eines Werts (int, float, str, bool, list …); bestimmt, welche Operationen möglich sind.</dd>
+    <dt>Ausdruck</dt><dd>Etwas, das Python zu einem Wert ausrechnen kann, z. B. <code>3 * x + 1</code> oder <code>alter &gt;= 18</code>.</dd>
+    <dt>Bedingung</dt><dd>Ausdruck, der <code>True</code> oder <code>False</code> ergibt.</dd>
+    <dt>Block</dt><dd>Zusammengehörige, gleich weit eingerückte Zeilen nach einem Doppelpunkt.</dd>
+    <dt>Schleife / Iteration</dt><dd>Wiederholte Ausführung eines Blocks; ein einzelner Durchlauf heißt Iteration.</dd>
+    <dt>Laufvariable</dt><dd>Variable einer for-Schleife, die bei jedem Durchlauf den nächsten Wert bekommt.</dd>
+    <dt>Akkumulator</dt><dd>Variable, die über alle Durchläufe hinweg ein Ergebnis sammelt (Summe, Anzahl …).</dd>
+    <dt>Liste</dt><dd>Geordnete, veränderbare Sammlung von Werten in eckigen Klammern.</dd>
+    <dt>Index</dt><dd>Position eines Elements in einer Liste oder einem String, beginnend bei 0.</dd>
+    <dt>Methode</dt><dd>Funktion, die zu einem Wert gehört und mit Punkt aufgerufen wird, z. B. <code>liste.append(5)</code>.</dd>
+  </dl>
+  <div class="ch-nav"><button class="btn ghost" data-go="test">← Abschlusstest</button><button class="btn" data-go="start">Zur Übersicht</button></div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script type="text/x-python" id="pyHelper">
+import sys, io, json, traceback
+
+_HINTS = {
+    "NameError": "Ein Name ist unbekannt. Tippfehler? Groß-/Kleinschreibung? Wurde die Variable schon vorher angelegt? Texte brauchen Anführungszeichen.",
+    "TypeError": "Die Datentypen passen nicht zusammen (z. B. str + int). Tipp: mit int(), float() oder str() umwandeln.",
+    "IndexError": "Der Index liegt außerhalb der Liste. Der erste Index ist 0, der letzte ist len(liste) - 1.",
+    "SyntaxError": "Python versteht die Schreibweise nicht. Prüfe Doppelpunkte nach if/elif/else/for/while, Klammern, Anführungszeichen und = vs. ==.",
+    "IndentationError": "Die Einrückung stimmt nicht. Nach einer Zeile mit Doppelpunkt muss eingerückt werden (4 Leerzeichen), und gleiche Blöcke müssen gleich weit eingerückt sein.",
+    "ZeroDivisionError": "Division durch 0 ist nicht erlaubt.",
+    "ValueError": "Ein Wert hat das falsche Format, z. B. int('3.5'), int('abc') oder remove() eines Werts, der nicht in der Liste ist.",
+    "AttributeError": "Diese Methode gibt es für diesen Datentyp nicht (z. B. append bei einem String).",
+    "EOFError": "input() wollte etwas einlesen, aber im Feld „Eingaben“ steht keine (weitere) Zeile. Trage dort Eingaben ein – eine pro Zeile.",
+    "OverflowError": "Die Zahl ist zu groß geworden.",
+}
+
+class _StepLimit(Exception):
+    pass
+
+def _snap(d):
+    vs = {}
+    for k, v in list(d.items()):
+        if k.startswith("__") or k == "input":
+            continue
+        if callable(v) or type(v).__name__ == "module":
+            continue
+        try:
+            r = repr(v)
+        except Exception:
+            r = "?"
+        if len(r) > 90:
+            r = r[:87] + "..."
+        vs[k] = [type(v).__name__, r]
+    return vs
+
+def _run_code(code, stdin, mode, buf, g, steps):
+    lines = stdin.split("\n") if stdin != "" else []
+    pos = [0]
+    echo = mode != "test"
+
+    def _input(prompt=""):
+        if echo:
+            buf.write(str(prompt))
+        if pos[0] >= len(lines):
+            raise EOFError("Keine (weitere) Eingabezeile vorhanden.")
+        v = lines[pos[0]]
+        pos[0] += 1
+        if echo:
+            buf.write(v + "\n")
+        return v
+
+    g["input"] = _input
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != "<dein Code>":
+            return None
+        if event == "line":
+            if len(steps) >= 500:
+                raise _StepLimit()
+            steps.append({"line": frame.f_lineno, "vars": _snap(frame.f_locals), "out": buf.getvalue()})
+        return tracer
+
+    err = None
+    old = (sys.stdout, sys.stderr)
+    sys.stdout = buf
+    sys.stderr = buf
+    try:
+        c = compile(code, "<dein Code>", "exec")
+        if mode == "trace":
+            sys.settrace(tracer)
+        try:
+            exec(c, g)
+        finally:
+            sys.settrace(None)
+    except _StepLimit:
+        err = {"type": "Schrittlimit", "msg": "Nach 500 Schritten wurde die Schrittansicht abgebrochen.", "line": None,
+               "hint": "Zum Nachverfolgen lieber kleinere Zahlen verwenden – oder ist es eine Endlosschleife?"}
+    except BaseException as e:
+        name = type(e).__name__
+        line = None
+        if isinstance(e, SyntaxError) and e.filename == "<dein Code>":
+            line = e.lineno
+            msg = e.msg
+        else:
+            msg = str(e)
+            for fr in traceback.extract_tb(e.__traceback__):
+                if fr.filename == "<dein Code>":
+                    line = fr.lineno
+        err = {"type": name, "msg": msg, "line": line, "hint": _HINTS.get(name, "")}
+    finally:
+        sys.stdout, sys.stderr = old
+    return err
+
+def __runner(code, stdin, mode, test):
+    buf = io.StringIO()
+    g = {"__name__": "__main__"}
+    steps = []
+    err = _run_code(code, stdin, mode, buf, g, steps)
+    res = {"ok": err is None, "out": buf.getvalue(), "err": err}
+    if mode == "trace":
+        steps.append({"line": None, "vars": _snap(g), "out": buf.getvalue(), "end": True})
+        res["steps"] = steps
+    if test and err is None:
+        def __mit__(alt, neu, eingabe=""):
+            if alt not in code:
+                raise AssertionError("Die vorgegebene Zeile  " + alt + "  wurde verändert – bitte lass sie unverändert.")
+            b2 = io.StringIO()
+            g2 = {"__name__": "__main__"}
+            e2 = _run_code(code.replace(alt, neu, 1), eingabe, "test", b2, g2, [])
+            if e2:
+                raise AssertionError("Mit anderen Daten (" + neu + ") tritt ein Fehler auf: " + e2["type"] + ": " + e2["msg"])
+            return g2, b2.getvalue()
+        tg = dict(g)
+        tg["__ausgabe__"] = buf.getvalue()
+        tg["__code__"] = code
+        tg["__mit__"] = __mit__
+        try:
+            exec(test, tg)
+            res["test"] = {"pass": True, "msg": ""}
+        except AssertionError as e:
+            res["test"] = {"pass": False, "msg": str(e) or "Test nicht bestanden."}
+        except NameError as e:
+            res["test"] = {"pass": False, "msg": "Etwas fehlt: " + str(e)}
+        except Exception as e:
+            res["test"] = {"pass": False, "msg": type(e).__name__ + ": " + str(e)}
+    return json.dumps(res)
+</script>
+
+<script type="text/x-worker" id="workerSrc">
+let pyReady;
+try {
+  importScripts(BASE + "pyodide.js");
+  pyReady = loadPyodide({ indexURL: BASE }).then(function (py) {
+    py.runPython(HELPER);
+    self.postMessage({ ready: true });
+    return py;
+  });
+  pyReady.catch(function (err) { self.postMessage({ loadError: String((err && err.message) || err) }); });
+} catch (err) {
+  pyReady = Promise.reject(err);
+  pyReady.catch(function () {});
+  self.postMessage({ loadError: String((err && err.message) || err) });
+}
+self.onmessage = async function (e) {
+  const d = e.data;
+  let py;
+  try { py = await pyReady; }
+  catch (err) { self.postMessage({ id: d.id, fatal: "load", msg: String((err && err.message) || err) }); return; }
+  try {
+    const fn = py.globals.get("__runner");
+    const res = fn(d.code, d.stdin || "", d.mode || "run", d.test || "");
+    fn.destroy();
+    self.postMessage({ id: d.id, res: res });
+  } catch (err) {
+    self.postMessage({ id: d.id, fatal: "run", msg: String((err && err.message) || err) });
+  }
+};
+</script>
+<script>
+
+const CHAPTERS = [
+  {id:'start', nav:'🏠 Start', title:'Start'},
+  {id:'variablen', nav:'1 Variablen', title:'Variablen', icon:'📦', desc:'Werte speichern, überschreiben, Namen wählen, print() und input().'},
+  {id:'datentypen', nav:'2 Datentypen', title:'Datentypen', icon:'🔢', desc:'int, float, str und bool, Rechenoperatoren, Strings und Typumwandlung.'},
+  {id:'verzweigung', nav:'3 Verzweigungen', title:'Verzweigungen', icon:'🔀', desc:'if, elif, else, Vergleiche und logische Operatoren.'},
+  {id:'schleifen', nav:'4 Schleifen', title:'Schleifen', icon:'🔁', desc:'for mit range(), while, Summen-Muster, break und continue.'},
+  {id:'listen', nav:'5 Listen', title:'Listen', icon:'📋', desc:'Index, Slicing, Methoden und Listen mit Schleifen auswerten.'},
+  {id:'projekte', nav:'6 Projekte', title:'Projekte', icon:'🚀', desc:'Größere Programme, die alles kombinieren.'},
+  {id:'test', nav:'🏁 Abschlusstest', title:'Abschlusstest', icon:'🏁', desc:'15 zufällige Fragen aus allen Kapiteln.'},
+  {id:'spick', nav:'📝 Spickzettel', title:'Spickzettel', icon:'📝', desc:'Alles Wichtige auf einen Blick, Fehlermeldungen und Glossar.'}
+];
+
+const QUIZ = {
+variablen: [
+  {q:'Was bewirkt die Zeile <code>punkte = 10</code>?', o:['Sie prüft, ob punkte gleich 10 ist.','Sie speichert den Wert 10 in der Variable punkte.','Sie erhöht punkte um 10.','Sie gibt 10 auf dem Bildschirm aus.'], a:1, ex:'<code>=</code> ist die Zuweisung: Der Wert rechts wird unter dem Namen links gespeichert. Verglichen wird mit <code>==</code>.'},
+  {q:'Welcher Variablenname ist <b>ungültig</b>?', o:['<code>punkte3</code>','<code>_punkte</code>','<code>3punkte</code>','<code>PunkteGesamt</code>'], a:2, ex:'Variablennamen dürfen nicht mit einer Ziffer beginnen.'},
+  {q:'Welchen Wert hat <code>b</code> am Ende?', code:'a = 4\nb = a\na = 7', o:['4','7','11','a'], a:0, ex:'b bekommt in Zeile 2 den Wert, den a in diesem Moment hat (4). Die spätere Änderung von a betrifft b nicht.'},
+  {q:'Wofür ist <code>x += 2</code> die Kurzform?', o:['<code>x = 2</code>','<code>x == x + 2</code>','<code>x = x + 2</code>','<code>x + 2 = x</code>'], a:2, ex:'<code>x += 2</code> nimmt den alten Wert von x, addiert 2 und speichert das Ergebnis wieder in x.'},
+  {q:'Was passiert hier?', code:'Name = "Ali"\nprint(name)', o:['Es wird Ali ausgegeben.','Es wird name ausgegeben.','Es gibt einen NameError.','Es wird nichts ausgegeben.'], a:2, ex:'Python unterscheidet Groß- und Kleinschreibung. Angelegt wurde <code>Name</code>, ausgegeben werden soll <code>name</code> – die gibt es nicht.'},
+  {q:'Was gibt das Programm aus?', code:'x = 5\nx = x * 2\nx = x - 3\nprint("x")', o:['7','x','10','Fehler'], a:1, ex:'<code>"x"</code> steht in Anführungszeichen – das ist der Text x, nicht die Variable.'}
+],
+datentypen: [
+  {q:'Welchen Datentyp hat <code>"3.14"</code>?', o:['float','int','str','bool'], a:2, ex:'Wegen der Anführungszeichen ist es Text, also ein <code>str</code>.'},
+  {q:'Was ergibt <code>9 / 3</code>?', o:['<code>3</code>','<code>3.0</code>','<code>"3"</code>','<code>0</code>'], a:1, ex:'Der Operator <code>/</code> liefert immer einen float.'},
+  {q:'Welchen Datentyp liefert <code>input()</code>?', o:['Immer str','Immer int','Je nachdem, was eingegeben wird','Immer bool'], a:0, ex:'input() liefert immer einen String. Zum Rechnen muss man mit int() oder float() umwandeln.'},
+  {q:'Was ergibt <code>17 % 5</code>?', o:['3','3.4','2','85'], a:2, ex:'17 : 5 = 3 Rest 2. Der Operator % liefert den Rest.'},
+  {q:'Was ergibt <code>"5" * 3</code>?', o:['<code>15</code>','<code>"555"</code>','Fehler','<code>"5 5 5"</code>'], a:1, ex:'Ein String mal eine ganze Zahl wiederholt den String.'},
+  {q:'Was ergibt <code>int(7.8)</code>?', o:['8','7','7.8','Fehler'], a:1, ex:'int() schneidet die Nachkommastellen ab – es wird nicht gerundet.'},
+  {q:'Was passiert bei <code>"Alter: " + 16</code>?', o:['Ergebnis ist "Alter: 16"','TypeError','Ergebnis ist "Alter: 17"','Ergebnis ist 16'], a:1, ex:'Ein str und ein int lassen sich nicht mit + verbinden. Lösung: <code>"Alter: " + str(16)</code> oder <code>print("Alter:", 16)</code>.'}
+],
+verzweigung: [
+  {q:'Was ist der Unterschied zwischen <code>=</code> und <code>==</code>?', o:['Es gibt keinen.','<code>=</code> weist zu, <code>==</code> vergleicht.','<code>=</code> vergleicht, <code>==</code> weist zu.','<code>==</code> funktioniert nur bei Texten.'], a:1, ex:'Ein = speichert, zwei == vergleichen und liefern True oder False.'},
+  {q:'Was ergibt <code>not (3 &gt; 2)</code>?', o:['True','False','3','Fehler'], a:1, ex:'3 > 2 ist True, not dreht es um → False.'},
+  {q:'Was ergibt <code>True or False</code>?', o:['True','False','None','Fehler'], a:0, ex:'Bei or reicht es, wenn eine Seite True ist.'},
+  {q:'Was fehlt in dieser Zeile?', code:'if x > 3', o:['Klammern um die Bedingung','Ein Doppelpunkt am Ende','Ein zweites Gleichheitszeichen','Nichts, sie ist korrekt'], a:1, ex:'Nach if, elif, else, for und while steht immer ein Doppelpunkt.'},
+  {q:'Was wird für <code>x = 0</code> ausgegeben?', code:'if x > 0:\n    print("positiv")\nelif x < 0:\n    print("negativ")\nelse:\n    print("null")', o:['positiv','negativ','null','nichts'], a:2, ex:'Weder 0 > 0 noch 0 < 0 ist wahr, also wird der else-Zweig ausgeführt.'},
+  {q:'Wann wird ein <code>elif</code>-Zweig überhaupt geprüft?', o:['Wenn die if-Bedingung wahr war.','Nur wenn alle Bedingungen davor falsch waren.','Immer.','Nachdem der else-Zweig ausgeführt wurde.'], a:1, ex:'Sobald eine Bedingung wahr ist, wird ihr Block ausgeführt und der Rest der Kette übersprungen.'},
+  {q:'Warum ist diese Bedingung <b>immer</b> wahr?', code:'if tag == "Sa" or "So":', o:['Weil "So" für sich allein als wahr gilt – richtig wäre tag == "Sa" or tag == "So".','Weil or immer True ergibt.','Sie ist gar nicht immer wahr.','Weil man Strings nicht vergleichen kann.'], a:0, ex:'Python liest das als <code>(tag == "Sa") or ("So")</code>. Ein nicht-leerer String gilt als wahr. Jede Seite von or braucht einen vollständigen Vergleich.'}
+],
+schleifen: [
+  {q:'Welche Zahlen erzeugt <code>range(5)</code>?', o:['1, 2, 3, 4, 5','0, 1, 2, 3, 4','0, 1, 2, 3, 4, 5','nur die 5'], a:1, ex:'range(5) startet bei 0 und endet vor 5.'},
+  {q:'Wie oft läuft <code>for i in range(2, 8):</code>?', o:['8-mal','7-mal','6-mal','5-mal'], a:2, ex:'2, 3, 4, 5, 6, 7 – das sind 8 − 2 = 6 Durchläufe.'},
+  {q:'Welche Zahlen erzeugt <code>range(0, 10, 3)</code>?', o:['0, 3, 6, 9','3, 6, 9','0, 3, 6','0, 3, 6, 9, 12'], a:0, ex:'Start 0, Schrittweite 3, Stopp vor 10.'},
+  {q:'Was bewirkt <code>break</code> in einer Schleife?', o:['Es beendet das ganze Programm.','Es beendet die Schleife sofort.','Es überspringt nur den aktuellen Durchlauf.','Es hält das Programm kurz an.'], a:1, ex:'break verlässt die Schleife. Den aktuellen Durchlauf überspringen würde continue.'},
+  {q:'Welche Schleife passt am besten, wenn unklar ist, wie oft wiederholt werden muss (z. B. Raten bis zur richtigen Zahl)?', o:['for mit range()','while','gar keine Schleife','zwei verschachtelte for-Schleifen'], a:1, ex:'while wiederholt, solange eine Bedingung gilt – ideal bei unbekannter Anzahl.'},
+  {q:'Warum ist das eine Endlosschleife?', code:'i = 1\nwhile i <= 5:\n    print(i)', o:['Weil i nie verändert wird und die Bedingung immer wahr bleibt.','Weil print() in Schleifen nicht erlaubt ist.','Weil <= hier falsch ist.','Es ist gar keine Endlosschleife.'], a:0, ex:'In der Schleife fehlt <code>i += 1</code>. So bleibt i immer 1.'},
+  {q:'Welchen Wert hat <code>summe</code> am Ende?', code:'summe = 0\nfor i in range(4):\n    summe += i', o:['10','6','4','3'], a:1, ex:'range(4) liefert 0, 1, 2, 3. 0 + 1 + 2 + 3 = 6.'}
+],
+listen: [
+  {q:'Welchen Index hat das <b>erste</b> Element einer Liste?', o:['1','0','-1','Das hängt von der Liste ab.'], a:1, ex:'In Python beginnt die Zählung bei 0.'},
+  {q:'Was ergibt <code>[4, 7, 1][-1]</code>?', o:['4','7','1','IndexError'], a:2, ex:'Index −1 ist immer das letzte Element.'},
+  {q:'Was passiert hier?', code:'zahlen = [10, 20, 30]\nprint(zahlen[3])', o:['30 wird ausgegeben.','IndexError','0 wird ausgegeben.','None wird ausgegeben.'], a:1, ex:'Die Indizes gehen von 0 bis 2. Index 3 gibt es nicht.'},
+  {q:'Mit welcher Methode hängt man ein Element <b>hinten</b> an eine Liste an?', o:['add()','insert()','append()','push()'], a:2, ex:'<code>liste.append(wert)</code> hängt hinten an. insert() fügt an einer bestimmten Position ein.'},
+  {q:'Was ergibt <code>[1, 2, 3, 4, 5][1:4]</code>?', o:['[1, 2, 3, 4]','[2, 3, 4]','[2, 3, 4, 5]','[1, 2, 3]'], a:1, ex:'Index 1 bis vor Index 4: die Elemente an den Positionen 1, 2 und 3.'},
+  {q:'Was macht <code>liste.pop()</code> ohne Argument?', o:['Es entfernt das erste Element.','Es entfernt das letzte Element und gibt es zurück.','Es leert die ganze Liste.','Es gibt das letzte Element zurück, ohne es zu entfernen.'], a:1, ex:'pop() entfernt das letzte Element und liefert es als Ergebnis.'},
+  {q:'Was ergibt <code>"Kiwi" in ["Apfel", "Kiwi"]</code>?', o:['True','False','1','"Kiwi"'], a:0, ex:'in prüft, ob ein Wert in der Liste vorkommt.'},
+  {q:'Was ergibt <code>len([3, 8, 8, 1])</code>?', o:['3','4','8','20'], a:1, ex:'len() zählt die Elemente – doppelte Werte zählen auch doppelt.'}
+]
+};
+
+const EXTRA_Q = [
+  {ch:'datentypen', q:'Was gibt <code>print(2 + 3 * 4)</code> aus?', o:['20','14','24','9'], a:1, ex:'Punkt vor Strich: 3 * 4 = 12, dann 2 + 12 = 14.'},
+  {ch:'datentypen', q:'Welcher Ausdruck prüft, ob <code>n</code> gerade ist?', o:['<code>n / 2 == 0</code>','<code>n % 2 == 0</code>','<code>n // 2 == 0</code>','<code>n % 2 == 1</code>'], a:1, ex:'Gerade Zahlen lassen beim Teilen durch 2 den Rest 0.'},
+  {ch:'schleifen', q:'Welchen Wert hat <code>x</code> am Ende?', code:'x = 0\nfor i in range(3):\n    for j in range(2):\n        x += 1', o:['5','6','3','2'], a:1, ex:'Die innere Schleife läuft 2-mal – und das für jeden der 3 äußeren Durchläufe: 3 · 2 = 6.'},
+  {ch:'datentypen', q:'Was gibt das Programm aus?', code:'wort = "Hallo"\nprint(wort[1])', o:['H','a','l','Fehler'], a:1, ex:'Auch bei Strings beginnt der Index bei 0. Index 1 ist das zweite Zeichen.'},
+  {ch:'listen', q:'Wie sieht <code>liste</code> danach aus?', code:'liste = [5, 3]\nliste.insert(1, 9)', o:['[9, 5, 3]','[5, 9, 3]','[5, 3, 9]','[5, 3, 1, 9]'], a:1, ex:'insert(1, 9) fügt die 9 an Position 1 ein, der Rest rutscht nach hinten.'},
+  {ch:'datentypen', q:'Welchen Datentyp hat das Ergebnis von <code>3 &gt; 2</code>?', o:['int','str','bool','float'], a:2, ex:'Vergleiche liefern True oder False, also bool.'},
+  {ch:'verzweigung', q:'Was wird ausgegeben?', code:'alter = 15\nif alter >= 16:\n    print("A")\nelif alter >= 14:\n    print("B")\nelif alter >= 12:\n    print("C")', o:['A','B','B und C','C'], a:1, ex:'15 >= 16 ist falsch, 15 >= 14 ist wahr → B. Die letzte Bedingung wird nicht mehr geprüft.'},
+  {ch:'datentypen', q:'Was gibt <code>print(len("Hallo Welt"))</code> aus?', o:['9','10','2','11'], a:1, ex:'Das Leerzeichen zählt mit: 5 + 1 + 4 = 10.'},
+  {ch:'listen', q:'Was wird ausgegeben?', code:'l = [3, 1, 2]\nl.sort()\nprint(l[0])', o:['3','1','2','[1, 2, 3]'], a:1, ex:'Nach sort() ist l = [1, 2, 3]. l[0] ist 1.'},
+  {ch:'schleifen', q:'Was wird ausgegeben?', code:'n = 1\nwhile n < 20:\n    n *= 2\nprint(n)', o:['16','20','32','64'], a:2, ex:'n: 1 → 2 → 4 → 8 → 16 → 32. Erst bei 32 ist n < 20 falsch.'},
+  {ch:'variablen', q:'Welche Werte haben a und b danach?', code:'a = 1\nb = 2\na = b\nb = a', o:['a = 2, b = 1','a = 2, b = 2','a = 1, b = 1','a = 1, b = 2'], a:1, ex:'Nach a = b ist a = 2. Dann b = a, also auch b = 2. Der alte Wert von a ist verloren – deshalb braucht man zum Tauschen eine Hilfsvariable.'},
+  {ch:'verzweigung', q:'Für welches <code>alter</code> ist <code>alter &gt;= 13 and alter &lt;= 19</code> wahr?', o:['12','20','19','nur für 13'], a:2, ex:'and verlangt beide Bedingungen: 19 >= 13 und 19 <= 19 sind beide wahr.'}
+];
+
+const TYPE_ITEMS = [
+  ['42','int','Ganze Zahl ohne Punkt.'],
+  ['3.14','float','Zahl mit Dezimalpunkt.'],
+  ['"Hallo"','str','Alles in Anführungszeichen ist Text.'],
+  ['True','bool','True und False (großgeschrieben) sind Wahrheitswerte.'],
+  ['"42"','str','Achtung, Anführungszeichen! Das ist Text, keine Zahl.'],
+  ['-7','int','Negative ganze Zahlen sind auch int.'],
+  ['2.0','float','Auch mit .0 ist es eine Kommazahl.'],
+  ['False','bool','Wahrheitswert.'],
+  ['"True"','str','In Anführungszeichen ist True nur ein Text.'],
+  ["'3.5'",'str','Einfache Anführungszeichen machen ebenfalls einen String.'],
+  ['""','str','Ein leerer String ist trotzdem ein String.'],
+  ['7 / 2','float','/ liefert immer einen float (hier 3.5).'],
+  ['8 / 4','float','Auch 8 / 4 ergibt 2.0 – einen float!'],
+  ['7 // 2','int','// ist die Ganzzahldivision → 3.'],
+  ['10 % 3','int','Der Rest der Division ist 1.'],
+  ['3 > 2','bool','Vergleiche liefern True oder False.'],
+  ['"ab" * 3','str','String-Wiederholung → "ababab".'],
+  ['int("5")','int','int() wandelt in eine ganze Zahl um.'],
+  ['str(5)','str','str() wandelt in Text um → "5".'],
+  ['2 ** 10','int','Potenz zweier ganzer Zahlen → 1024.'],
+  ['5 == 5.0','bool','Ein Vergleich → True.'],
+  ['float(3)','float','→ 3.0'],
+  ['len("Hallo")','int','len() liefert eine Anzahl → 5.'],
+  ['1 + 2.0','float','int + float ergibt float → 3.0.'],
+  ['input("Zahl? ")','str','input() liefert IMMER einen String!'],
+  ['"4" + "2"','str','Zwei Strings werden verkettet → "42".'],
+  ['not True','bool','not dreht einen Wahrheitswert um → False.'],
+  ['round(2.7)','int','round() ohne zweite Angabe liefert eine ganze Zahl → 3.']
+];
+
+function seqExact(arr){ return arr.join('\n'); }
+function fizz(n){ const r=[]; for(let i=1;i<=n;i++){ r.push(i%15===0?'FizzBuzz':i%3===0?'Fizz':i%5===0?'Buzz':String(i)); } return r.join('\n'); }
+
+const TASKS = {
+/* ---------- Kapitel 1 ---------- */
+'v-steckbrief': {kind:'aufgabe', title:'Deine ersten Variablen',
+ desc:`Lege drei Variablen an: <code>schule</code> mit dem Text <code>"Gymnasium"</code>, <code>klasse</code> mit der ganzen Zahl <code>10</code> und <code>schueler</code> mit der Anzahl der Schülerinnen und Schüler deiner Klasse (z. B. 27). Gib dann mithilfe der Variablen den Satz aus:<br><i>Ich gehe in die Klasse 10 am Gymnasium.</i>`,
+ code:`# Lege hier deine Variablen an
+
+
+# Gib den Satz mit print() aus – benutze die Variablen!
+`,
+ tests:[{expect:['Ich gehe in die Klasse 10 am Gymnasium']}],
+ check:`for n in ["schule", "klasse", "schueler"]:
+    assert n in globals(), "Die Variable " + n + " fehlt."
+assert schule == "Gymnasium", "schule soll den Text 'Gymnasium' enthalten."
+assert type(klasse) == int and klasse == 10, "klasse soll die ganze Zahl 10 sein – ohne Anführungszeichen."
+assert type(schueler) == int and schueler > 0, "schueler soll eine positive ganze Zahl sein."
+zeilen = [z for z in __code__.split(chr(10)) if "print" in z]
+assert any("klasse" in z and "schule" in z for z in zeilen), "Benutze die Variablen klasse und schule in print(), statt den Text abzutippen."`,
+ hints:['Text braucht Anführungszeichen, Zahlen nicht: <code>schule = "Gymnasium"</code>, <code>klasse = 10</code>.','In <code>print()</code> kannst du Texte und Variablen mit Kommas mischen: <code>print("Ich gehe in die Klasse", klasse, ...)</code>. Den Punkt am Ende hängst du mit <code>schule + "."</code> an.'],
+ solution:`schule = "Gymnasium"
+klasse = 10
+schueler = 27
+print("Ich gehe in die Klasse", klasse, "am", schule + ".")`},
+
+'v-konto': {kind:'bug', title:'Das Taschengeld-Konto',
+ desc:`Das Programm soll das neue Guthaben ausgeben (20 − 7 = 13), es zeigt aber immer noch 20 an. Finde und behebe den Fehler.`,
+ code:`guthaben = 20
+ausgabe = 7
+Guthaben = guthaben - ausgabe
+print("Neues Guthaben:", guthaben)
+`,
+ tests:[{expect:['Neues Guthaben: 13']}],
+ hints:['Klicke auf 👣 Schritte und beobachte die Variablen-Tabelle nach Zeile 3. Wie viele Variablen gibt es plötzlich?','Python unterscheidet <code>guthaben</code> und <code>Guthaben</code> – das sind zwei verschiedene Variablen!'],
+ solution:`guthaben = 20
+ausgabe = 7
+guthaben = guthaben - ausgabe
+print("Neues Guthaben:", guthaben)`},
+
+'v-tausch': {kind:'aufgabe', title:'Werte tauschen',
+ desc:`Tausche die Werte der Variablen <code>links</code> und <code>rechts</code>, sodass am Ende <code>Birne Apfel</code> ausgegeben wird. Tippe die Wörter <b>nicht</b> neu ein, sondern arbeite nur mit Variablen.`,
+ code:`links = "Apfel"
+rechts = "Birne"
+# Tausche hier die Werte von links und rechts
+
+print(links, rechts)
+`,
+ tests:[{exact:'Birne Apfel'}],
+ check:`assert links == "Birne" and rechts == "Apfel", "Noch nicht getauscht: links = " + repr(links) + ", rechts = " + repr(rechts)
+assert __code__.count("Birne") == 1 and __code__.count("Apfel") == 1, "Bitte tippe die Wörter nicht neu ein – tausche über Variablen."`,
+ hints:['Wenn du einfach <code>links = rechts</code> schreibst, ist "Apfel" für immer verloren. Bring ihn vorher in Sicherheit!','Lege eine Hilfsvariable an: <code>hilf = links</code>. Danach kannst du <code>links</code> überschreiben.'],
+ solution:`links = "Apfel"
+rechts = "Birne"
+hilf = links
+links = rechts
+rechts = hilf
+print(links, rechts)`},
+
+/* ---------- Kapitel 2 ---------- */
+'d-alter': {kind:'bug', title:'Alter im nächsten Jahr',
+ desc:`Das Programm soll das Alter im nächsten Jahr ausgeben, stürzt aber mit einem Fehler ab. Repariere es.`,
+ code:`alter = input("Wie alt bist du? ")
+naechstes = alter + 1
+print("Nächstes Jahr bist du", naechstes)
+`, stdin:'15',
+ tests:[{stdin:'15', expect:['Nächstes Jahr bist du 16']},{stdin:'9', expect:['Nächstes Jahr bist du 10']}],
+ hints:['Lies die Fehlermeldung: Welche zwei Datentypen sollen addiert werden?','<code>input()</code> liefert einen String. Wandle ihn mit <code>int(...)</code> in eine Zahl um.'],
+ solution:`alter = int(input("Wie alt bist du? "))
+naechstes = alter + 1
+print("Nächstes Jahr bist du", naechstes)`},
+
+'d-fahrenheit': {kind:'aufgabe', title:'Celsius in Fahrenheit',
+ desc:`In den USA misst man Temperaturen in Fahrenheit. Die Formel lautet: <b>F = C · 9 / 5 + 32</b>. Ergänze die Berechnung der Variable <code>fahrenheit</code>. Beispiel: Eingabe 20 → Ausgabe <code>20.0 °C sind 68.0 °F</code>.`,
+ code:`celsius = float(input("Temperatur in °C: "))
+# Berechne hier fahrenheit
+
+print(celsius, "°C sind", fahrenheit, "°F")
+`, stdin:'20',
+ tests:[{stdin:'20', expect:['20.0 °C sind 68.0 °F']},{stdin:'-40', expect:['-40.0 °C sind -40.0 °F']},{stdin:'37.5', expect:['99.5 °F']}],
+ hints:['Schreibe die Formel einfach in Python-Schreibweise ab: Mal ist <code>*</code>, geteilt ist <code>/</code>.','<code>fahrenheit = celsius * 9 / 5 + 32</code>'],
+ solution:`celsius = float(input("Temperatur in °C: "))
+fahrenheit = celsius * 9 / 5 + 32
+print(celsius, "°C sind", fahrenheit, "°F")`},
+
+'d-zeit': {kind:'aufgabe', title:'Sekunden umrechnen',
+ desc:`Rechne eine Anzahl Sekunden in Minuten und restliche Sekunden um. Beispiel: 125 Sekunden → <code>2 min 5 s</code>. Benutze <code>//</code> und <code>%</code>.`,
+ code:`sekunden = int(input("Sekunden: "))
+# Berechne minuten und rest
+
+print(minuten, "min", rest, "s")
+`, stdin:'125',
+ tests:[{stdin:'125', exact:'2 min 5 s'},{stdin:'59', exact:'0 min 59 s'},{stdin:'600', exact:'10 min 0 s'},{stdin:'3725', exact:'62 min 5 s'}],
+ hints:['Eine Minute hat 60 Sekunden. Wie oft passt 60 in 125? Das liefert <code>125 // 60</code>.','Was übrig bleibt, liefert <code>125 % 60</code>.'],
+ solution:`sekunden = int(input("Sekunden: "))
+minuten = sekunden // 60
+rest = sekunden % 60
+print(minuten, "min", rest, "s")`},
+
+/* ---------- Kapitel 3 ---------- */
+'z-gerade': {kind:'aufgabe', title:'Gerade oder ungerade?',
+ desc:`Lies eine ganze Zahl ein und gib <code>gerade</code> oder <code>ungerade</code> aus.`,
+ code:`zahl = int(input("Zahl: "))
+# Dein Code
+`, stdin:'7',
+ tests:[{stdin:'4', exact:'gerade'},{stdin:'7', exact:'ungerade'},{stdin:'0', exact:'gerade'},{stdin:'-3', exact:'ungerade'}],
+ hints:['Eine Zahl ist gerade, wenn beim Teilen durch 2 kein Rest bleibt.','<code>if zahl % 2 == 0:</code>'],
+ solution:`zahl = int(input("Zahl: "))
+if zahl % 2 == 0:
+    print("gerade")
+else:
+    print("ungerade")`},
+
+'z-kino': {kind:'aufgabe', title:'Kinokasse',
+ desc:`Ein Kino hat folgende Preise:<br>• unter 6 Jahren: <code>Eintritt frei</code><br>• 6 bis 17 Jahre: <code>Preis: 6 Euro</code><br>• ab 65 Jahren: <code>Preis: 7 Euro</code><br>• alle anderen: <code>Preis: 10 Euro</code><br>Gib für das eingegebene Alter genau den passenden Text aus.`,
+ code:`alter = int(input("Alter: "))
+# Dein Code
+`, stdin:'12',
+ tests:[{stdin:'3', exact:'Eintritt frei'},{stdin:'6', exact:'Preis: 6 Euro'},{stdin:'17', exact:'Preis: 6 Euro'},{stdin:'18', exact:'Preis: 10 Euro'},{stdin:'64', exact:'Preis: 10 Euro'},{stdin:'65', exact:'Preis: 7 Euro'},{stdin:'80', exact:'Preis: 7 Euro'}],
+ hints:['Du brauchst eine Kette aus <code>if</code>, <code>elif</code>, <code>elif</code> und <code>else</code>.','Achte auf die Grenzen: „unter 6“ ist <code>alter &lt; 6</code>, „bis 17“ ist <code>alter &lt;= 17</code> bzw. <code>alter &lt; 18</code>, „ab 65“ ist <code>alter &gt;= 65</code>.'],
+ solution:`alter = int(input("Alter: "))
+if alter < 6:
+    print("Eintritt frei")
+elif alter < 18:
+    print("Preis: 6 Euro")
+elif alter >= 65:
+    print("Preis: 7 Euro")
+else:
+    print("Preis: 10 Euro")`},
+
+'z-bug': {kind:'bug', title:'Prüfungsergebnis',
+ desc:`Ab 90 Punkten soll <code>mit Auszeichnung bestanden</code> erscheinen, ab 50 Punkten <code>bestanden</code>, sonst <code>nicht bestanden</code>. Im Programm stecken <b>zwei</b> Fehler.`,
+ code:`punkte = int(input("Punkte: "))
+if punkte >= 50:
+    print("bestanden")
+elif punkte >= 90:
+    print("mit Auszeichnung bestanden")
+else
+    print("nicht bestanden")
+`, stdin:'95',
+ tests:[{stdin:'95', exact:'mit Auszeichnung bestanden'},{stdin:'90', exact:'mit Auszeichnung bestanden'},{stdin:'60', exact:'bestanden'},{stdin:'50', exact:'bestanden'},{stdin:'20', exact:'nicht bestanden'}],
+ hints:['Fehler 1 ist ein Syntaxfehler – die Fehlermeldung verrät dir die Zeile.','Fehler 2: Was passiert bei 95 Punkten? Welche Bedingung ist zuerst wahr? Denk an die Reihenfolge!'],
+ solution:`punkte = int(input("Punkte: "))
+if punkte >= 90:
+    print("mit Auszeichnung bestanden")
+elif punkte >= 50:
+    print("bestanden")
+else:
+    print("nicht bestanden")`},
+
+'z-schaltjahr': {kind:'aufgabe', title:'Schaltjahr-Prüfer',
+ desc:`Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist – <b>außer</b> es ist durch 100 teilbar. Jahre, die durch 400 teilbar sind, sind aber <b>doch</b> Schaltjahre. Gib <code>Schaltjahr</code> oder <code>kein Schaltjahr</code> aus.<br><span class="small muted">Beispiele: 2024 ✔, 2023 ✘, 1900 ✘, 2000 ✔</span>`,
+ code:`jahr = int(input("Jahr: "))
+# Dein Code
+`, stdin:'2024',
+ tests:[{stdin:'2024', exact:'Schaltjahr'},{stdin:'2023', exact:'kein Schaltjahr'},{stdin:'1900', exact:'kein Schaltjahr'},{stdin:'2000', exact:'Schaltjahr'},{stdin:'2100', exact:'kein Schaltjahr'}],
+ hints:['„Durch 4 teilbar“ heißt <code>jahr % 4 == 0</code>, „nicht durch 100 teilbar“ heißt <code>jahr % 100 != 0</code>.','Kombiniere: <code>(jahr % 4 == 0 and jahr % 100 != 0) or jahr % 400 == 0</code>'],
+ solution:`jahr = int(input("Jahr: "))
+if (jahr % 4 == 0 and jahr % 100 != 0) or jahr % 400 == 0:
+    print("Schaltjahr")
+else:
+    print("kein Schaltjahr")`},
+
+/* ---------- Kapitel 4 ---------- */
+'s-reihe': {kind:'aufgabe', title:'Einmaleins-Reihe',
+ desc:`Lies eine Zahl <code>n</code> ein und gib ihre Einmaleins-Reihe von 1 bis 10 aus – im Format <code>3 x 1 = 3</code>, <code>3 x 2 = 6</code> usw.`,
+ code:`n = int(input("Welche Reihe? "))
+# Dein Code
+`, stdin:'3',
+ tests:[{stdin:'3', exact:seqExact(Array.from({length:10},(_,k)=>`3 x ${k+1} = ${3*(k+1)}`))},{stdin:'7', exact:seqExact(Array.from({length:10},(_,k)=>`7 x ${k+1} = ${7*(k+1)}`))}],
+ hints:['Du brauchst eine for-Schleife, deren Laufvariable die Werte 1 bis 10 annimmt: <code>for i in range(1, 11):</code>','In der Schleife: <code>print(n, "x", i, "=", n * i)</code>'],
+ solution:`n = int(input("Welche Reihe? "))
+for i in range(1, 11):
+    print(n, "x", i, "=", n * i)`},
+
+'s-summe': {kind:'aufgabe', title:'Summe von 1 bis n',
+ desc:`Lies eine Zahl <code>n</code> ein und berechne mit einer <b>Schleife</b> die Summe 1 + 2 + … + n. Ausgabe: <code>Summe: 15</code> (für n = 5).`,
+ code:`n = int(input("Bis zu welcher Zahl? "))
+# Dein Code
+`, stdin:'5',
+ tests:[{stdin:'5', exact:'Summe: 15'},{stdin:'100', exact:'Summe: 5050'},{stdin:'1', exact:'Summe: 1'}],
+ check:`assert "for" in __code__ or "while" in __code__, "Benutze bitte eine Schleife."
+assert "sum(" not in __code__, "Bitte ohne sum() – benutze das Summen-Muster."`, checkStdin:'5',
+ hints:['Summen-Muster: <code>summe = 0</code> vor der Schleife, <code>summe += i</code> in der Schleife.','Damit n selbst noch dabei ist, brauchst du <code>range(1, n + 1)</code>.'],
+ solution:`n = int(input("Bis zu welcher Zahl? "))
+summe = 0
+for i in range(1, n + 1):
+    summe += i
+print("Summe:", summe)`},
+
+'s-countdown': {kind:'aufgabe', title:'Raketen-Countdown',
+ desc:`Lies eine Startzahl ein und zähle mit einer <b>while</b>-Schleife bis 1 herunter (jede Zahl in eine eigene Zeile). Danach erscheint <code>Start!</code>.`,
+ code:`start = int(input("Countdown ab: "))
+# Dein Code
+`, stdin:'5',
+ tests:[{stdin:'3', exact:'3\n2\n1\nStart!'},{stdin:'1', exact:'1\nStart!'},{stdin:'5', exact:'5\n4\n3\n2\n1\nStart!'}],
+ check:`assert "while" in __code__, "Benutze bitte eine while-Schleife."`, checkStdin:'3',
+ hints:['Die Schleife soll laufen, <b>solange</b> die Zahl größer als 0 ist: <code>while start &gt; 0:</code>','Vergiss nicht, die Zahl in der Schleife zu verkleinern: <code>start -= 1</code>. Das <code>print("Start!")</code> kommt nach der Schleife (nicht eingerückt).'],
+ solution:`start = int(input("Countdown ab: "))
+while start > 0:
+    print(start)
+    start -= 1
+print("Start!")`},
+
+'s-endlos': {kind:'bug', title:'Die Schleife, die nie endet',
+ desc:`Dieses Programm soll <code>Runde 1</code> bis <code>Runde 5</code> und dann <code>Fertig</code> ausgeben – es hört aber nie auf. Führe es aus (es wird nach ein paar Sekunden abgebrochen) und repariere es.`,
+ code:`zaehler = 1
+while zaehler <= 5:
+    print("Runde", zaehler)
+print("Fertig")
+`,
+ tests:[{exact:'Runde 1\nRunde 2\nRunde 3\nRunde 4\nRunde 5\nFertig'}],
+ hints:['Ändert sich irgendetwas an <code>zaehler</code>, während die Schleife läuft?','Ergänze in der Schleife (eingerückt!) die Zeile <code>zaehler += 1</code>.'],
+ solution:`zaehler = 1
+while zaehler <= 5:
+    print("Runde", zaehler)
+    zaehler += 1
+print("Fertig")`},
+
+'s-teiler': {kind:'aufgabe', title:'Alle Teiler einer Zahl',
+ desc:`Lies eine positive ganze Zahl ein und gib alle ihre Teiler aus – jeden in einer eigenen Zeile, aufsteigend. Für 12: 1, 2, 3, 4, 6, 12.`,
+ code:`n = int(input("Zahl: "))
+# Dein Code
+`, stdin:'12',
+ tests:[{stdin:'12', exact:'1\n2\n3\n4\n6\n12'},{stdin:'7', exact:'1\n7'},{stdin:'1', exact:'1'},{stdin:'30', exact:'1\n2\n3\n5\n6\n10\n15\n30'}],
+ hints:['Probiere jede Zahl t von 1 bis n aus: <code>for t in range(1, n + 1):</code>','t ist ein Teiler, wenn <code>n % t == 0</code>.'],
+ solution:`n = int(input("Zahl: "))
+for t in range(1, n + 1):
+    if n % t == 0:
+        print(t)`},
+
+'s-treppe': {kind:'aufgabe', title:'Sternchen-Treppe',
+ desc:`Lies eine Höhe ein und zeichne eine Treppe aus Sternchen. Für Höhe 3:<pre class="code">*\n**\n***</pre>`,
+ code:`hoehe = int(input("Höhe: "))
+# Dein Code
+`, stdin:'4',
+ tests:[{stdin:'3', exact:'*\n**\n***'},{stdin:'5', exact:'*\n**\n***\n****\n*****'},{stdin:'1', exact:'*'}],
+ hints:['Für jede Zeile von 1 bis hoehe brauchst du einen Schleifendurchlauf.','Strings kann man multiplizieren: <code>"*" * 3</code> ergibt <code>***</code>.'],
+ solution:`hoehe = int(input("Höhe: "))
+for zeile in range(1, hoehe + 1):
+    print("*" * zeile)`},
+
+/* ---------- Kapitel 5 ---------- */
+'l-schnitt': {kind:'aufgabe', title:'Notendurchschnitt',
+ desc:`Berechne den Durchschnitt der Noten in der Liste und speichere ihn in der Variable <code>durchschnitt</code>. Benutze eine <b>Schleife</b> (ohne <code>sum()</code>). Dein Programm muss auch mit anderen Listen funktionieren – lass die erste Zeile unverändert.`,
+ code:`noten = [2, 3, 1, 4, 2, 3]
+# Berechne den Durchschnitt mit einer Schleife
+
+print("Durchschnitt:", durchschnitt)
+`,
+ tests:[{expect:['Durchschnitt: 2.5']}],
+ check:`assert "durchschnitt" in globals(), "Es gibt keine Variable durchschnitt."
+assert abs(durchschnitt - 2.5) < 1e-9, "Der Durchschnitt von [2, 3, 1, 4, 2, 3] ist 2.5 – bei dir: " + str(durchschnitt)
+assert "sum(" not in __code__, "Bitte ohne sum() – benutze eine Schleife."
+assert "for" in __code__ or "while" in __code__, "Benutze eine Schleife."
+g2, o2 = __mit__("noten = [2, 3, 1, 4, 2, 3]", "noten = [1, 2, 6]")
+assert abs(g2["durchschnitt"] - 3) < 1e-9, "Mit der Liste [1, 2, 6] kommt nicht 3 heraus. Teilst du durch len(noten)?"
+g3, o3 = __mit__("noten = [2, 3, 1, 4, 2, 3]", "noten = [5, 5, 4, 6]")
+assert abs(g3["durchschnitt"] - 5) < 1e-9, "Mit der Liste [5, 5, 4, 6] kommt nicht 5 heraus."`,
+ hints:['Summen-Muster: <code>summe = 0</code>, dann <code>for note in noten: summe += note</code>.','Teile am Ende durch die Anzahl: <code>durchschnitt = summe / len(noten)</code> – nicht durch eine feste Zahl!'],
+ solution:`noten = [2, 3, 1, 4, 2, 3]
+summe = 0
+for note in noten:
+    summe += note
+durchschnitt = summe / len(noten)
+print("Durchschnitt:", durchschnitt)`},
+
+'l-max': {kind:'aufgabe', title:'Maximum selbst finden',
+ desc:`Finde die größte Zahl in der Liste <code>werte</code> und speichere sie in <code>groesste</code> – <b>ohne</b> <code>max()</code> und ohne Sortieren. Achtung: Dein Programm wird auch mit einer Liste aus lauter negativen Zahlen getestet!`,
+ code:`werte = [17, 42, 8, 99, 23, 61]
+# Dein Code
+
+print("Größte Zahl:", groesste)
+`,
+ tests:[{expect:['Größte Zahl: 99']}],
+ check:`assert "groesste" in globals(), "Es gibt keine Variable groesste."
+assert groesste == 99, "Die größte Zahl in werte ist 99 – bei dir: " + str(groesste)
+assert "max(" not in __code__ and "sort" not in __code__, "Bitte ohne max(), sort() oder sorted() – benutze eine Schleife."
+g2, o2 = __mit__("werte = [17, 42, 8, 99, 23, 61]", "werte = [-5, -2, -9]")
+assert g2["groesste"] == -2, "Mit werte = [-5, -2, -9] kommt nicht -2 heraus. Tipp: Starte nicht mit 0, sondern mit dem ersten Element der Liste."
+g3, o3 = __mit__("werte = [17, 42, 8, 99, 23, 61]", "werte = [7]")
+assert g3["groesste"] == 7, "Mit einer Liste aus nur einem Element (7) stimmt das Ergebnis nicht."`,
+ hints:['Merke dir den bisher größten Wert in einer Variable und vergleiche jedes Element damit.','Startwert: <code>groesste = werte[0]</code>. Dann: <code>for w in werte: if w &gt; groesste: groesste = w</code>'],
+ solution:`werte = [17, 42, 8, 99, 23, 61]
+groesste = werte[0]
+for w in werte:
+    if w > groesste:
+        groesste = w
+print("Größte Zahl:", groesste)`},
+
+'l-gerade': {kind:'aufgabe', title:'Gerade Zahlen herausfiltern',
+ desc:`Erzeuge eine neue Liste <code>gerade</code>, die nur die geraden Zahlen aus <code>zahlen</code> enthält (in derselben Reihenfolge).`,
+ code:`zahlen = [3, 8, 12, 5, 7, 20, 1]
+# Dein Code
+
+print(gerade)
+`,
+ tests:[{exact:'[8, 12, 20]'}],
+ check:`assert "gerade" in globals(), "Es gibt keine Liste gerade."
+assert gerade == [8, 12, 20], "Erwartet: [8, 12, 20] – bei dir: " + str(gerade)
+g2, o2 = __mit__("zahlen = [3, 8, 12, 5, 7, 20, 1]", "zahlen = [1, 3, 5]")
+assert g2["gerade"] == [], "Mit [1, 3, 5] sollte eine leere Liste herauskommen."
+g3, o3 = __mit__("zahlen = [3, 8, 12, 5, 7, 20, 1]", "zahlen = [2, 4, 7, 10]")
+assert g3["gerade"] == [2, 4, 10], "Mit [2, 4, 7, 10] sollte [2, 4, 10] herauskommen."`,
+ hints:['Starte mit einer leeren Liste: <code>gerade = []</code>.','Durchlaufe <code>zahlen</code> und hänge mit <code>gerade.append(z)</code> nur an, wenn <code>z % 2 == 0</code>.'],
+ solution:`zahlen = [3, 8, 12, 5, 7, 20, 1]
+gerade = []
+for z in zahlen:
+    if z % 2 == 0:
+        gerade.append(z)
+print(gerade)`},
+
+'l-bug': {kind:'bug', title:'Städte nummerieren',
+ desc:`Das Programm soll die Städte nummeriert ausgeben: <code>1 Dresden</code>, <code>2 Leipzig</code>, <code>3 Chemnitz</code>. Es gibt aber einen Fehler.`,
+ code:`staedte = ["Dresden", "Leipzig", "Chemnitz"]
+for i in range(1, len(staedte) + 1):
+    print(i, staedte[i])
+`,
+ tests:[{exact:'1 Dresden\n2 Leipzig\n3 Chemnitz'}],
+ hints:['Welche Indizes hat die Liste? Und welche Werte nimmt <code>i</code> an?','Die Nummer soll bei 1 beginnen, der Index aber bei 0. Benutze <code>staedte[i - 1]</code>.'],
+ solution:`staedte = ["Dresden", "Leipzig", "Chemnitz"]
+for i in range(1, len(staedte) + 1):
+    print(i, staedte[i - 1])`},
+
+'l-einkauf': {kind:'aufgabe', title:'Einkaufsliste',
+ desc:`Lies so lange Artikel ein, bis <code>fertig</code> eingegeben wird, und sammle sie in der Liste <code>einkauf</code>. Gib danach die Anzahl und jeden Artikel mit einem Spiegelstrich aus:<pre class="code">2 Artikel:\n- Milch\n- Brot</pre>`,
+ code:`einkauf = []
+eintrag = input("Was brauchst du? ")
+# Solange nicht "fertig" eingegeben wurde: anhängen und neu fragen
+
+# Danach: Anzahl und alle Artikel ausgeben
+`, stdin:'Milch\nBrot\nfertig',
+ tests:[{stdin:'Milch\nBrot\nfertig', exact:'2 Artikel:\n- Milch\n- Brot'},{stdin:'fertig', exact:'0 Artikel:'},{stdin:'Äpfel\nNudeln\nTomaten\nfertig', exact:'3 Artikel:\n- Äpfel\n- Nudeln\n- Tomaten'}],
+ hints:['<code>while eintrag != "fertig":</code> – in der Schleife anhängen und dann neu einlesen.','Ausgabe: <code>print(len(einkauf), "Artikel:")</code> und dann eine for-Schleife mit <code>print("-", artikel)</code>.'],
+ solution:`einkauf = []
+eintrag = input("Was brauchst du? ")
+while eintrag != "fertig":
+    einkauf.append(eintrag)
+    eintrag = input("Was brauchst du? ")
+print(len(einkauf), "Artikel:")
+for artikel in einkauf:
+    print("-", artikel)`},
+
+/* ---------- Projekte ---------- */
+'p-fizzbuzz': {kind:'proj', title:'FizzBuzz',
+ desc:`Ein Klassiker aus Bewerbungsgesprächen: Gib die Zahlen von 1 bis <code>n</code> aus (eine pro Zeile). Aber: Ist die Zahl durch 3 teilbar, gib <code>Fizz</code> aus, ist sie durch 5 teilbar <code>Buzz</code>, und ist sie durch 3 <b>und</b> 5 teilbar <code>FizzBuzz</code>.`,
+ code:`n = int(input("Bis wohin? "))
+# Dein Code
+`, stdin:'15',
+ tests:[{stdin:'15', exact:fizz(15)},{stdin:'5', exact:fizz(5)},{stdin:'31', exact:fizz(31)}],
+ hints:['Teilbarkeit prüfst du mit <code>%</code>: <code>zahl % 3 == 0</code>.','Die Reihenfolge ist entscheidend: Prüfe den FizzBuzz-Fall (<code>zahl % 15 == 0</code>) <b>zuerst</b>.'],
+ solution:`n = int(input("Bis wohin? "))
+for zahl in range(1, n + 1):
+    if zahl % 15 == 0:
+        print("FizzBuzz")
+    elif zahl % 3 == 0:
+        print("Fizz")
+    elif zahl % 5 == 0:
+        print("Buzz")
+    else:
+        print(zahl)`},
+
+'p-vokale': {kind:'proj', title:'Vokale zählen',
+ desc:`Zähle, wie viele Vokale (a, e, i, o, u – groß oder klein) ein eingegebenes Wort oder ein Satz enthält. Ausgabe: <code>Vokale: 4</code> für „Informatik“. Umlaute zählen nicht.`,
+ code:`wort = input("Wort: ")
+# Dein Code
+`, stdin:'Informatik',
+ tests:[{stdin:'Informatik', exact:'Vokale: 4'},{stdin:'Python', exact:'Vokale: 1'},{stdin:'AEIOU xyz', exact:'Vokale: 5'},{stdin:'rhythm', exact:'Vokale: 0'}],
+ hints:['Lege eine Liste <code>vokale = ["a", "e", "i", "o", "u"]</code> an und einen Zähler <code>anzahl = 0</code>.','Durchlaufe <code>wort.lower()</code> Zeichen für Zeichen und prüfe mit <code>if zeichen in vokale:</code>.'],
+ solution:`wort = input("Wort: ")
+vokale = ["a", "e", "i", "o", "u"]
+anzahl = 0
+for zeichen in wort.lower():
+    if zeichen in vokale:
+        anzahl += 1
+print("Vokale:", anzahl)`},
+
+'p-raten': {kind:'proj', title:'Zahlenraten',
+ desc:`Der Computer „denkt“ sich die Zahl 37. Lies so lange Tipps ein, bis die Zahl erraten ist. Nach jedem falschen Tipp erscheint <code>zu klein</code> oder <code>zu groß</code>. Am Ende: <code>Richtig! Versuche: 3</code> (Anzahl aller Tipps).`,
+ code:`geheim = 37
+versuche = 0
+# Lies Tipps ein, bis der Tipp stimmt.
+# Gib "zu klein" oder "zu groß" aus.
+# Am Ende: Richtig! Versuche: ...
+`, stdin:'50\n25\n37',
+ tests:[{stdin:'50\n25\n37', exact:'zu groß\nzu klein\nRichtig! Versuche: 3'},{stdin:'37', exact:'Richtig! Versuche: 1'},{stdin:'1\n99\n36\n38\n37', exact:'zu klein\nzu groß\nzu klein\nzu groß\nRichtig! Versuche: 5'}],
+ hints:['Lies den ersten Tipp vor der Schleife ein und zähle ihn mit. Die Schleife läuft, solange <code>tipp != geheim</code>.','In der Schleife: Hinweis ausgeben, neuen Tipp einlesen, <code>versuche += 1</code>.'],
+ solution:`geheim = 37
+versuche = 0
+tipp = int(input("Dein Tipp: "))
+versuche += 1
+while tipp != geheim:
+    if tipp < geheim:
+        print("zu klein")
+    else:
+        print("zu groß")
+    tipp = int(input("Dein Tipp: "))
+    versuche += 1
+print("Richtig! Versuche:", versuche)`},
+
+'p-palindrom': {kind:'proj', title:'Palindrom-Prüfer',
+ desc:`Ein Palindrom liest sich vorwärts und rückwärts gleich (Groß-/Kleinschreibung egal), z. B. „Anna“ oder „Reliefpfeiler“. Gib <code>Anna ist ein Palindrom</code> bzw. <code>Python ist kein Palindrom</code> aus. Baue das umgedrehte Wort mit einer Schleife.`,
+ code:`wort = input("Wort: ")
+# Dein Code
+`, stdin:'Anna',
+ tests:[{stdin:'Anna', exact:'Anna ist ein Palindrom'},{stdin:'Python', exact:'Python ist kein Palindrom'},{stdin:'Reliefpfeiler', exact:'Reliefpfeiler ist ein Palindrom'},{stdin:'Otto', exact:'Otto ist ein Palindrom'},{stdin:'Ottos', exact:'Ottos ist kein Palindrom'}],
+ hints:['Mit <code>klein = wort.lower()</code> wird Groß-/Kleinschreibung egal.','Umdrehen: Starte mit <code>umgedreht = ""</code> und setze jedes Zeichen <b>vorne</b> an: <code>umgedreht = zeichen + umgedreht</code>. (Python-Abkürzung: <code>klein[::-1]</code>)'],
+ solution:`wort = input("Wort: ")
+klein = wort.lower()
+umgedreht = ""
+for zeichen in klein:
+    umgedreht = zeichen + umgedreht
+if klein == umgedreht:
+    print(wort, "ist ein Palindrom")
+else:
+    print(wort, "ist kein Palindrom")`},
+
+'p-temperatur': {kind:'proj', title:'Wetterstatistik',
+ desc:`Werte die Temperaturen einer Woche aus. Berechne <b>ohne</b> <code>max()</code>, <code>min()</code> und <code>sum()</code>:<br>• <code>hoechst</code> – höchste Temperatur<br>• <code>tiefst</code> – niedrigste Temperatur<br>• <code>schnitt</code> – Durchschnitt<br>• <code>warm</code> – Anzahl der Tage über 20 Grad<br>Am elegantesten geht das mit einer einzigen Schleife. Lass die erste Zeile unverändert.`,
+ code:`temps = [12.5, 17.0, 21.5, 9.0, 23.5, 19.0, 15.5]
+# Dein Code
+
+print("Höchstwert:", hoechst)
+print("Tiefstwert:", tiefst)
+print("Durchschnitt:", round(schnitt, 1))
+print("Warme Tage:", warm)
+`,
+ tests:[{exact:'Höchstwert: 23.5\nTiefstwert: 9.0\nDurchschnitt: 16.9\nWarme Tage: 2'}],
+ check:`for n in ["hoechst", "tiefst", "schnitt", "warm"]:
+    assert n in globals(), "Die Variable " + n + " fehlt."
+for f in ["max(", "min(", "sum("]:
+    assert f not in __code__, "Bitte ohne " + f + ") – benutze eine Schleife."
+g2, o2 = __mit__("temps = [12.5, 17.0, 21.5, 9.0, 23.5, 19.0, 15.5]", "temps = [-3.0, -1.5, -7.0]")
+assert g2["hoechst"] == -1.5 and g2["tiefst"] == -7.0, "Mit Minusgraden [-3.0, -1.5, -7.0] stimmen Höchst- oder Tiefstwert nicht. Prüfe die Startwerte!"
+assert g2["warm"] == 0 and abs(g2["schnitt"] - (-11.5 / 3)) < 1e-9, "Mit anderen Temperaturen stimmen warm oder schnitt nicht."
+g3, o3 = __mit__("temps = [12.5, 17.0, 21.5, 9.0, 23.5, 19.0, 15.5]", "temps = [20.0, 25.0, 30.0]")
+assert g3["warm"] == 2, "Bei [20.0, 25.0, 30.0] gibt es 2 Tage ÜBER 20 Grad (20.0 zählt nicht)."`,
+ hints:['Startwerte: <code>hoechst = temps[0]</code>, <code>tiefst = temps[0]</code>, <code>summe = 0</code>, <code>warm = 0</code>.','In der Schleife vier Dinge prüfen bzw. tun: größer als hoechst? kleiner als tiefst? zur Summe addieren; über 20 → warm erhöhen. Nach der Schleife: <code>schnitt = summe / len(temps)</code>.'],
+ solution:`temps = [12.5, 17.0, 21.5, 9.0, 23.5, 19.0, 15.5]
+hoechst = temps[0]
+tiefst = temps[0]
+summe = 0
+warm = 0
+for t in temps:
+    if t > hoechst:
+        hoechst = t
+    if t < tiefst:
+        tiefst = t
+    summe += t
+    if t > 20:
+        warm += 1
+schnitt = summe / len(temps)
+
+print("Höchstwert:", hoechst)
+print("Tiefstwert:", tiefst)
+print("Durchschnitt:", round(schnitt, 1))
+print("Warme Tage:", warm)`},
+
+'p-passwort': {kind:'proj', title:'Passwort-Prüfer',
+ desc:`Prüfe ein Passwort auf drei Regeln und gib für <b>jede verletzte</b> Regel eine Zeile aus – in dieser Reihenfolge:<br>• weniger als 8 Zeichen → <code>Zu kurz</code><br>• keine Ziffer → <code>Keine Ziffer</code><br>• kein Großbuchstabe → <code>Kein Großbuchstabe</code><br>Sind alle Regeln erfüllt, erscheint nur <code>Passwort ist sicher</code>.`,
+ code:`passwort = input("Passwort: ")
+# Dein Code
+`, stdin:'Sommer2026',
+ tests:[{stdin:'Sommer2026', exact:'Passwort ist sicher'},{stdin:'abc', exact:'Zu kurz\nKeine Ziffer\nKein Großbuchstabe'},{stdin:'langespasswort1', exact:'Kein Großbuchstabe'},{stdin:'KURZ1', exact:'Zu kurz'},{stdin:'Hallo Welt!', exact:'Keine Ziffer'}],
+ hints:['Lege zwei bool-Variablen an: <code>hat_ziffer = False</code> und <code>hat_gross = False</code>. Setze sie in einer Schleife über alle Zeichen auf True.','Ziffer: <code>zeichen in "0123456789"</code>, Großbuchstabe: <code>zeichen.isupper()</code>. Für „sicher“ brauchst du eine weitere Variable, die merkt, ob schon ein Fehler ausgegeben wurde.'],
+ solution:`passwort = input("Passwort: ")
+hat_ziffer = False
+hat_gross = False
+for zeichen in passwort:
+    if zeichen in "0123456789":
+        hat_ziffer = True
+    if zeichen.isupper():
+        hat_gross = True
+
+sicher = True
+if len(passwort) < 8:
+    print("Zu kurz")
+    sicher = False
+if not hat_ziffer:
+    print("Keine Ziffer")
+    sicher = False
+if not hat_gross:
+    print("Kein Großbuchstabe")
+    sicher = False
+if sicher:
+    print("Passwort ist sicher")`}
+};
+
+(function(){
+'use strict';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cleanCode = s => s.replace(/^\n/, '').replace(/\s+$/, '');
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), 2600); }
+
+/* ---------------- Speicher ---------------- */
+const Store = {
+  key:'py10-lernmaterial-v1', data:{done:{}, code:{}, best:null}, _t:null,
+  load(){ try{ const d=JSON.parse(localStorage.getItem(this.key)||'null'); if(d) this.data=Object.assign({done:{},code:{},best:null}, d); }catch(e){} },
+  save(){ try{ localStorage.setItem(this.key, JSON.stringify(this.data)); }catch(e){} },
+  saveSoon(){ clearTimeout(this._t); this._t=setTimeout(()=>this.save(), 400); },
+  mark(id){ if(!this.data.done[id]){ this.data.done[id]=true; this.save(); updateProgress(); } },
+  isDone(id){ return !!this.data.done[id]; }
+};
+
+/* ---------------- Syntax-Highlighting ---------------- */
+const KW = new Set('False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
+const BI = new Set('print input len range int float str bool type list sum min max sorted round abs enumerate append insert remove pop sort reverse upper lower isupper isdigit index count copy'.split(' '));
+function hl(code){
+  const re = /(#[^\n]*)|([fF]?("|')(?:\\.|(?!\3)[^\\\n])*\3)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_À-ɏ][\wÀ-ɏ]*)/g;
+  let out='', last=0, m;
+  while((m = re.exec(code))){
+    out += esc(code.slice(last, m.index));
+    if(m[1]) out += '<span class="t-com">'+esc(m[1])+'</span>';
+    else if(m[2]) out += '<span class="t-str">'+esc(m[2])+'</span>';
+    else if(m[4]) out += '<span class="t-num">'+m[4]+'</span>';
+    else { const w=m[5]; out += KW.has(w) ? '<span class="t-kw">'+w+'</span>' : BI.has(w) ? '<span class="t-bi">'+w+'</span>' : esc(w); }
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+function hlStatic(root){ $$('pre.code:not([data-hl])', root).forEach(p => { p.innerHTML = hl(cleanCode(p.textContent)); p.dataset.hl='1'; }); }
+
+/* ---------------- Python-Laufzeit (Pyodide im Web Worker) ---------------- */
+const PYODIDE_BASE = 'https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';
+function setStatus(s){
+  const el=$('#pyStatus'); el.className='py-status '+s;
+  $('.txt',el).textContent = {idle:'Python: bereit zum Laden', loading:'Python wird geladen …', ready:'Python bereit', error:'Python nicht verfügbar'}[s];
+}
+const Py = {
+  worker:null, loading:null, ready:false, seq:0, pending:new Map(), queue:Promise.resolve(),
+  start(){
+    if(this.loading) return this.loading;
+    setStatus('loading');
+    this.loading = new Promise((resolve, reject) => {
+      try{
+        const src = 'const BASE = '+JSON.stringify(PYODIDE_BASE)+';\nconst HELPER = '+JSON.stringify($('#pyHelper').textContent)+';\n'+$('#workerSrc').textContent;
+        this.worker = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
+      }catch(err){ setStatus('error'); this.loading=null; reject(err); return; }
+      this.worker.onmessage = e => {
+        const d = e.data;
+        if(d.ready){ this.ready=true; setStatus('ready'); resolve(); }
+        else if(d.loadError){ setStatus('error'); this.kill(true); reject(new Error(d.loadError)); }
+        else if(d.id != null){ const p=this.pending.get(d.id); if(p){ this.pending.delete(d.id); clearTimeout(p.timer); p.resolve(d); } }
+      };
+      this.worker.onerror = e => { e.preventDefault && e.preventDefault(); setStatus('error'); this.kill(true); reject(new Error(e.message || 'Worker konnte nicht starten')); };
+    });
+    return this.loading;
+  },
+  kill(keepStatus){
+    if(this.worker) this.worker.terminate();
+    this.worker=null; this.loading=null; this.ready=false;
+    for(const p of this.pending.values()){ clearTimeout(p.timer); p.resolve({fatal:'abort', msg:'abgebrochen'}); }
+    this.pending.clear();
+    if(!keepStatus) setStatus('idle');
+  },
+  run(code, stdin, mode, test){
+    const job = this.queue.then(() => this._run(code, stdin, mode, test));
+    this.queue = job.catch(()=>{});
+    return job;
+  },
+  async _run(code, stdin, mode, test){
+    try{ await this.start(); }
+    catch(err){ return {fatal:'load', msg:String(err && err.message || err)}; }
+    const id = ++this.seq;
+    const d = await new Promise(resolve => {
+      const ms = mode==='trace' ? 12000 : 7000;
+      const timer = setTimeout(() => { this.pending.delete(id); this.kill(); resolve({timeout:true}); }, ms);
+      this.pending.set(id, {resolve, timer});
+      this.worker.postMessage({id, code, stdin:stdin||'', mode:mode||'run', test:test||''});
+    });
+    if(d.res){ try{ return JSON.parse(d.res); }catch(e){ return {fatal:'run', msg:'Antwort unlesbar'}; } }
+    return d;
+  }
+};
+function loadErrHtml(r){
+  if(r.fatal==='load') return '<div class="err"><b>⚠️ Python konnte nicht geladen werden.</b><br>Der Code-Editor braucht eine Internetverbindung (Python wird als „Pyodide“ in den Browser geladen). Erklärungen, Labore, Quizze und Vorhersage-Übungen funktionieren trotzdem.<div class="hint">Details: '+esc(r.msg||'')+'</div></div>';
+  return '<div class="err"><b>⚠️ Interner Fehler</b>: '+esc(r.msg||'')+'</div>';
+}
+const TIMEOUT_HTML = '<div class="err"><b>⏱ Zeitlimit überschritten</b><br>Das Programm lief zu lange und wurde abgebrochen. Vielleicht eine <b>Endlosschleife</b>? Prüfe, ob sich die Bedingung deiner while-Schleife irgendwann ändert.<div class="hint">💡 Beim nächsten Ausführen wird Python kurz neu gestartet.</div></div>';
+function errHtml(e){
+  return '<div class="err"><b>❌ '+esc(e.type)+(e.line ? ' in Zeile '+e.line : '')+'</b>: '+esc(e.msg)+(e.hint ? '<div class="hint">💡 '+esc(e.hint)+'</div>' : '')+'</div>';
+}
+
+/* ---------------- Editor ---------------- */
+function makeEditor(opts){
+  const orig = cleanCode(opts.code);
+  const id = opts.id || null;
+  const stdin = opts.stdin;
+  const el = document.createElement('div');
+  el.className = 'ed';
+  el.innerHTML =
+    '<div class="ed-bar"><span class="ed-lang">🐍 Python</span><span class="sp"></span>'+
+    '<button type="button" class="btn sm run" title="Ausführen (Strg+Enter)">▶ Ausführen</button>'+
+    '<button type="button" class="btn sm ghost step" title="Programm Schritt für Schritt ansehen">👣 Schritte</button>'+
+    '<button type="button" class="btn sm ghost reset" title="Ursprünglichen Code wiederherstellen">↺</button></div>'+
+    '<div class="ed-main"><div class="ed-gutter" aria-hidden="true"></div><div class="ed-code"><div class="ed-inner">'+
+    '<pre class="ed-hl" aria-hidden="true"></pre>'+
+    '<textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python-Code"></textarea>'+
+    '</div></div></div>'+
+    (stdin != null ? '<div class="ed-stdin"><label>⌨️ Eingaben für <code>input()</code> – eine pro Zeile</label><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>' : '')+
+    '<div class="ed-out" hidden></div><div class="trace" hidden></div>';
+  const ta=$('.ed-ta',el), hlEl=$('.ed-hl',el), gut=$('.ed-gutter',el), out=$('.ed-out',el), tr=$('.trace',el), sin=$('.ed-stdin textarea',el);
+  const saved = id ? Store.data.code[id] : null;
+  ta.value = saved != null ? saved : orig;
+  if(sin){ sin.value = stdin; sin.rows = Math.max(2, String(stdin).split('\n').length); }
+
+  function sync(save){
+    hlEl.innerHTML = hl(ta.value) + '\n ';
+    const n = ta.value.split('\n').length;
+    let g=''; for(let i=1;i<=n;i++) g += '<div>'+i+'</div>';
+    gut.innerHTML = g;
+    if(save && id){ if(ta.value === orig) delete Store.data.code[id]; else Store.data.code[id] = ta.value; Store.saveSoon(); }
+  }
+  function markErr(line){ $$('div', gut).forEach((d,i) => d.classList.toggle('err', line != null && i+1 === line)); }
+  function insert(t){
+    ta.focus();
+    let ok = false;
+    try{ ok = document.execCommand('insertText', false, t); }catch(e){}
+    if(!ok){ ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); sync(true); }
+  }
+  ta.addEventListener('input', () => sync(true));
+  ta.addEventListener('focus', () => { Py.start().catch(()=>{}); }, {once:true});
+  ta.addEventListener('keydown', e => {
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); run('run'); return; }
+    if(e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey){ e.preventDefault(); insert('    '); return; }
+    if(e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey){
+      const v=ta.value, p=ta.selectionStart;
+      const line = v.slice(v.lastIndexOf('\n', p-1)+1, p);
+      let ind = line.match(/^ */)[0];
+      if(/:\s*(#.*)?$/.test(line)) ind += '    ';
+      e.preventDefault(); insert('\n'+ind); return;
+    }
+    if(e.key === 'Backspace' && ta.selectionStart === ta.selectionEnd){
+      const v=ta.value, p=ta.selectionStart;
+      const before = v.slice(v.lastIndexOf('\n', p-1)+1, p);
+      if(before.length >= 4 && /^ +$/.test(before)){
+        e.preventDefault();
+        const k = before.length % 4 || 4;
+        ta.setSelectionRange(p-k, p);
+        let ok=false; try{ ok=document.execCommand('delete'); }catch(err){}
+        if(!ok){ ta.setRangeText('', p-k, p, 'end'); sync(true); }
+      }
+    }
+  });
+
+  const runBtn=$('.run',el), stepBtn=$('.step',el);
+  async function run(mode){
+    runBtn.disabled = stepBtn.disabled = true;
+    markErr(null);
+    out.hidden = false;
+    if(mode !== 'trace') tr.hidden = true;
+    out.innerHTML = '<div class="muted">⏳ '+(Py.ready ? 'Läuft …' : 'Python wird geladen – beim ersten Mal dauert das ein paar Sekunden …')+'</div>';
+    const r = await Py.run(ta.value, sin ? sin.value : '', mode, '');
+    runBtn.disabled = stepBtn.disabled = false;
+    if(r.timeout){ out.innerHTML = TIMEOUT_HTML; return; }
+    if(r.fatal){ out.innerHTML = loadErrHtml(r); return; }
+    if(r.err) markErr(r.err.line);
+    if(mode === 'trace'){
+      out.hidden = true; out.innerHTML='';
+      showTrace(tr, ta.value, r);
+      return;
+    }
+    let h = '<div class="out-h">Ausgabe</div>';
+    if(r.out) h += '<pre>'+esc(r.out)+'</pre>';
+    else if(!r.err) h += '<pre class="muted">(keine Ausgabe – fehlt ein print()?)</pre>';
+    if(r.err) h += errHtml(r.err);
+    out.innerHTML = h;
+  }
+  runBtn.addEventListener('click', () => run('run'));
+  stepBtn.addEventListener('click', () => run('trace'));
+  $('.reset',el).addEventListener('click', () => {
+    if(ta.value !== orig && !confirmInline($('.reset',el))) return;
+    ta.value = orig; sync(true); markErr(null); out.hidden = true; tr.hidden = true;
+  });
+  sync(false);
+  return {el, get code(){ return ta.value; }, set code(v){ ta.value=v; sync(true); }, get stdin(){ return sin ? sin.value : ''; }, showOut(html){ out.hidden=false; out.innerHTML=html; }};
+}
+// Zweimal klicken statt confirm()-Dialog
+function confirmInline(btn){
+  if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent = btn.dataset.label; return true; }
+  btn.dataset.label = btn.textContent; btn.dataset.armed = '1'; btn.textContent = 'Sicher? Nochmal klicken';
+  setTimeout(() => { if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 3000);
+  return false;
+}
+
+/* ---------------- Schritt-für-Schritt-Ansicht ---------------- */
+function showTrace(el, code, r){
+  const steps = r.steps || [];
+  const lines = code.split('\n');
+  let i = 0;
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="tr-head"><b>👣 Schritt für Schritt</b><button type="button" class="btn sm ghost tr-close">✕ schließen</button></div>'+
+    '<div class="tr-ctrl"><button type="button" data-a="first" title="Anfang">⏮</button><button type="button" data-a="prev">◀ zurück</button><span class="tr-count"></span><button type="button" data-a="next">weiter ▶</button><button type="button" data-a="last" title="Ende">⏭</button></div>'+
+    '<input type="range" class="tr-range" min="0" max="'+Math.max(0,steps.length-1)+'" value="0" aria-label="Schritt wählen">'+
+    '<div class="tr-say"></div>'+
+    '<div class="tr-grid"><div class="tr-code">'+lines.map((l,n) => '<div class="tr-line" data-n="'+(n+1)+'"><span class="tr-mark"></span><span class="tr-no">'+(n+1)+'</span><span>'+(hl(l)||' ')+'</span></div>').join('')+'</div>'+
+    '<div class="tr-side"><div class="tr-h">Variablen</div><div class="tr-vars"></div><div class="tr-h" style="margin-top:6px">Ausgabe bis hier</div><pre class="tr-out"></pre><div class="tr-err"></div></div></div>'+
+    '<div class="tr-legend">➜ gelb = wird als Nächstes ausgeführt · ✓ grün = wurde gerade ausgeführt · Tastatur: ← →</div>';
+  const codeEl=$('.tr-code',el), range=$('.tr-range',el);
+  function render(){
+    const s = steps[i], prev = i>0 ? steps[i-1] : null;
+    $$('.tr-line', codeEl).forEach(d => { d.classList.remove('cur','done','errl'); $('.tr-mark',d).textContent=''; });
+    const lineEl = n => $('.tr-line[data-n="'+n+'"]', codeEl);
+    if(prev && prev.line && lineEl(prev.line)){ lineEl(prev.line).classList.add('done'); $('.tr-mark', lineEl(prev.line)).textContent='✓'; }
+    if(s.line && lineEl(s.line)){ const c=lineEl(s.line); c.classList.add('cur'); $('.tr-mark',c).textContent='➜'; codeEl.scrollTop = Math.max(0, c.offsetTop - codeEl.clientHeight/2); }
+    const isEnd = !!s.end;
+    if(isEnd && r.err && r.err.line && lineEl(r.err.line)) lineEl(r.err.line).classList.add('errl');
+    $('.tr-count',el).textContent = 'Schritt '+(i+1)+' / '+steps.length;
+    let say;
+    if(i===0 && s.line) say = 'Das Programm startet. Als Nächstes wird Zeile '+s.line+' ausgeführt.';
+    else if(isEnd) say = r.err ? '❌ Das Programm wurde wegen eines Fehlers beendet.' : '🏁 Das Programm ist fertig.';
+    else say = 'Zeile '+(prev&&prev.line?prev.line:'?')+' wurde ausgeführt. Als Nächstes: Zeile '+s.line+'.';
+    $('.tr-say',el).textContent = say;
+    const vars = Object.entries(s.vars||{});
+    $('.tr-vars',el).innerHTML = vars.length ?
+      '<table><tr><th>Name</th><th>Typ</th><th>Wert</th></tr>'+vars.map(([k,v]) => {
+        const changed = !prev || !prev.vars[k] || prev.vars[k][1] !== v[1] || prev.vars[k][0] !== v[0];
+        return '<tr class="'+(changed && i>0 ? 'chg':'')+'"><td>'+esc(k)+'</td><td class="ty">'+esc(v[0])+'</td><td>'+esc(v[1])+'</td></tr>';
+      }).join('')+'</table>' : '<div style="color:#98a1b6;font-size:.88rem">– noch keine Variablen –</div>';
+    $('.tr-out',el).textContent = s.out || '';
+    $('.tr-err',el).innerHTML = isEnd && r.err ? errHtml(r.err) : '';
+    range.value = i;
+  }
+  function go(a){
+    if(a==='first') i=0; else if(a==='last') i=steps.length-1;
+    else if(a==='prev') i=Math.max(0,i-1); else if(a==='next') i=Math.min(steps.length-1,i+1);
+    render();
+  }
+  $$('.tr-ctrl button',el).forEach(b => b.addEventListener('click', () => go(b.dataset.a)));
+  range.addEventListener('input', () => { i = +range.value; render(); });
+  el.tabIndex = -1;
+  el.addEventListener('keydown', e => { if(e.target.tagName==='INPUT') return; if(e.key==='ArrowRight'){ e.preventDefault(); go('next'); } else if(e.key==='ArrowLeft'){ e.preventDefault(); go('prev'); } });
+  $('.tr-close',el).addEventListener('click', () => { el.hidden = true; });
+  if(!steps.length){ el.innerHTML = '<div class="err">Keine Schritte aufgezeichnet.</div>'; return; }
+  render();
+  el.focus({preventScroll:true});
+}
+
+/* ---------------- Vergleich von Ausgaben ---------------- */
+function normOut(s){ return String(s).replace(/\r/g,'').split('\n').map(l => l.replace(/[ \t]+/g,' ').trim()).join('\n').replace(/^\n+|\n+$/g,''); }
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function containsTok(out, exp){
+  const e = normOut(exp);
+  const pre = /^[\p{L}\p{N}]/u.test(e) ? '(?<![\\p{L}\\p{N}.])' : '';
+  const post = /[\p{L}\p{N}]$/u.test(e) ? '(?![\\p{L}\\p{N}])' : '';
+  return new RegExp(pre + escRe(e) + post, 'iu').test(normOut(out));
+}
+function looseEq(a, b){ const f = s => String(s).replace(/\s+/g,'').replace(/"/g,"'"); return f(a) === f(b); }
+function showLines(s){ return esc(s).replace(/\n/g, '⏎<br>'); }
+
+/* ---------------- Aufgaben ---------------- */
+const KIND = {aufgabe:['Aufgabe',''], bug:['Fehlersuche','bug'], proj:['Projekt','proj']};
+function renderTask(host){
+  const tid = host.dataset.task, t = TASKS[tid];
+  if(!t){ host.textContent = 'Aufgabe nicht gefunden: '+tid; return; }
+  const pid = 't:'+tid;
+  host.className = 'task box';
+  host.dataset.pid = pid;
+  const [kname, kcls] = KIND[t.kind] || KIND.aufgabe;
+  host.innerHTML = '<div class="box-h"><span class="badge '+kcls+'">'+kname+'</span><b>'+t.title+'</b><span class="done-flag">✔ gelöst</span></div><div class="task-desc">'+t.desc+'</div>';
+  hlStatic(host);
+  const ed = makeEditor({code:t.code, id:'task:'+tid, stdin: t.stdin != null ? t.stdin : (t.tests.some(x => x.stdin) ? t.tests[0].stdin : null)});
+  host.appendChild(ed.el);
+  const actions = document.createElement('div');
+  actions.className = 'btn-row';
+  actions.innerHTML = '<button type="button" class="btn green chk">✅ Prüfen</button><button type="button" class="btn ghost hnt">💡 Tipp</button><button type="button" class="btn ghost sol">👀 Lösung</button>';
+  host.appendChild(actions);
+  const hintsEl = document.createElement('div'); hintsEl.className='task-hints'; host.appendChild(hintsEl);
+  const resEl = document.createElement('div'); resEl.className='task-res'; host.appendChild(resEl);
+  const solEl = document.createElement('div'); solEl.hidden = true;
+  solEl.innerHTML = '<div class="fb neutral"><b>Musterlösung</b> – es gibt oft mehrere richtige Wege!<pre class="code">'+esc(t.solution)+'</pre><button type="button" class="btn sm ghost take">In den Editor übernehmen</button></div>';
+  host.appendChild(solEl);
+  hlStatic(solEl);
+  let hintNo = 0;
+  const hb = $('.hnt',actions);
+  hb.textContent = '💡 Tipp (0/'+t.hints.length+')';
+  hb.addEventListener('click', () => {
+    if(hintNo >= t.hints.length) return;
+    const d = document.createElement('div'); d.className='fb neutral'; d.innerHTML = '💡 <b>Tipp '+(hintNo+1)+':</b> '+t.hints[hintNo];
+    hintsEl.appendChild(d); hintNo++;
+    hb.textContent = '💡 Tipp ('+hintNo+'/'+t.hints.length+')';
+    if(hintNo >= t.hints.length) hb.disabled = true;
+  });
+  const sb = $('.sol',actions);
+  sb.addEventListener('click', () => {
+    if(!solEl.hidden){ solEl.hidden = true; sb.textContent='👀 Lösung'; return; }
+    if(!Store.isDone(pid) && !sb.dataset.armed){ sb.dataset.armed='1'; sb.textContent='Erst selbst probieren 😉 – nochmal klicken'; setTimeout(()=>{ if(sb.dataset.armed){ delete sb.dataset.armed; if(solEl.hidden) sb.textContent='👀 Lösung'; } }, 4000); return; }
+    delete sb.dataset.armed; solEl.hidden = false; sb.textContent = '🙈 Lösung verbergen';
+  });
+  $('.take',solEl).addEventListener('click', () => { ed.code = t.solution; toast('Musterlösung übernommen'); });
+  const cb = $('.chk',actions);
+  cb.addEventListener('click', async () => {
+    cb.disabled = true; cb.textContent = '⏳ Prüfe …';
+    resEl.innerHTML = '<div class="fb neutral">'+(Py.ready ? 'Tests laufen …' : 'Python wird geladen, danach laufen die Tests …')+'</div>';
+    const code = ed.code;
+    const items = [];
+    let allOk = true, fatal = null;
+    for(const tc of t.tests){
+      const r = await Py.run(code, tc.stdin || '', 'test', '');
+      const label = (tc.stdin != null ? 'Eingabe <code>'+esc(tc.stdin.replace(/\n/g,' ⏎ '))+'</code>' : 'Programm ausführen');
+      if(r.fatal){ fatal = r; allOk=false; break; }
+      if(r.timeout){ allOk=false; items.push({ok:false, label, info:'⏱ Zeitlimit überschritten – Endlosschleife?'}); continue; }
+      if(r.err){ allOk=false; items.push({ok:false, label, info:'❌ '+esc(r.err.type)+(r.err.line?' in Zeile '+r.err.line:'')+': '+esc(r.err.msg)+(r.err.hint?'<br>💡 '+esc(r.err.hint):'')}); continue; }
+      let ok = true, want = '';
+      if(tc.exact != null){ ok = normOut(r.out) === normOut(tc.exact); want = 'erwartete Ausgabe:<pre>'+esc(tc.exact)+'</pre>'; }
+      if(tc.expect){ for(const x of tc.expect){ if(!containsTok(r.out, x)) ok = false; } want = 'erwartet in der Ausgabe: '+tc.expect.map(x=>'<code>'+esc(x)+'</code>').join(', '); }
+      if(!ok) allOk = false;
+      items.push({ok, label, info: ok ? '' : want + '<div style="margin-top:4px">deine Ausgabe:</div><pre>'+(r.out ? esc(r.out.replace(/\n$/,'')) : '(keine Ausgabe)')+'</pre>'});
+    }
+    if(!fatal && t.check){
+      const r = await Py.run(code, t.checkStdin != null ? t.checkStdin : ((t.tests[0] && t.tests[0].stdin) || ''), 'test', t.check);
+      if(r.fatal) fatal = r;
+      else if(r.timeout){ allOk=false; items.push({ok:false, label:'Zusatzprüfung', info:'⏱ Zeitlimit überschritten'}); }
+      else if(r.err){ allOk=false; items.push({ok:false, label:'Zusatzprüfung', info:'❌ '+esc(r.err.type)+': '+esc(r.err.msg)}); }
+      else if(r.test){ if(!r.test.pass) allOk=false; items.push({ok:r.test.pass, label:'Zusatzprüfung (Variablen, Code, andere Daten)', info: r.test.pass ? '' : esc(r.test.msg)}); }
+    }
+    cb.disabled = false; cb.textContent = '✅ Prüfen';
+    if(fatal){ resEl.innerHTML = '<div class="ed-out" style="border-radius:10px">'+loadErrHtml(fatal)+'</div>'; return; }
+    const passed = items.filter(x=>x.ok).length;
+    let h = '<div class="fb '+(allOk?'good':'bad')+'">'+(allOk ? '<span class="celebrate">🎉 Alle Tests bestanden – super!</span>' : '<b>'+passed+' von '+items.length+' Tests bestanden.</b> Schau dir die roten Tests an.')+
+      '<ul class="test-list">'+items.map(x => '<li class="'+(x.ok?'pass':'fail')+'">'+(x.ok?'✅':'❌')+' '+x.label+(x.info?'<div>'+x.info+'</div>':'')+'</li>').join('')+'</ul></div>';
+    resEl.innerHTML = h;
+    if(allOk){ Store.mark(pid); toast('🎉 Aufgabe gelöst!'); }
+  });
+}
+
+/* ---------------- Quiz ---------------- */
+function renderQuiz(host){
+  const key = host.dataset.quiz, qs = QUIZ[key];
+  host.innerHTML = '<div class="box-h"><span class="badge">Quiz</span><b>'+qs.length+' Fragen</b><span class="quiz-score"></span></div>';
+  let right = 0, answered = 0;
+  const score = $('.quiz-score', host);
+  const upd = () => { score.textContent = answered ? right+' von '+answered+' richtig' : ''; };
+  qs.forEach((q, qi) => {
+    const pid = 'q:'+key+':'+qi;
+    const card = document.createElement('div');
+    card.className = 'qcard'; card.dataset.pid = pid;
+    host.appendChild(card);
+    const build = () => {
+      card.innerHTML = '<div class="qq"><span class="qn">'+(qi+1)+'</span>'+q.q+' <span class="done-flag">✔</span></div>'+(q.code ? '<pre class="code">'+esc(q.code)+'</pre>' : '')+
+        '<div class="qopts">'+q.o.map((o,i) => '<button type="button" class="qopt" data-i="'+i+'">'+o+'</button>').join('')+'</div><div class="qex" hidden></div>';
+      hlStatic(card);
+      $$('.qopt', card).forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.i, ok = i === q.a;
+        $$('.qopt', card).forEach(x => { x.disabled = true; const xi=+x.dataset.i; if(xi===q.a) x.classList.add('right'); else if(xi===i) x.classList.add('wrong'); else x.classList.add('dim'); });
+        const ex = $('.qex', card); ex.hidden = false; ex.className = 'qex '+(ok?'good':'bad');
+        ex.innerHTML = (ok ? '✔ <b>Richtig!</b> ' : '✘ <b>Nicht ganz.</b> ') + (q.ex||'') + (ok ? '' : ' <button type="button" class="btn sm ghost again" style="margin-left:6px">Nochmal</button>');
+        answered++; if(ok){ right++; Store.mark(pid); } upd();
+        const ag = $('.again', ex); if(ag) ag.addEventListener('click', () => { answered--; upd(); build(); });
+      }));
+    };
+    build();
+  });
+}
+
+/* ---------------- Was gibt das Programm aus? ---------------- */
+function renderPredict(host){
+  const pid = 'p:'+host.dataset.id;
+  host.dataset.pid = pid;
+  const answer = host.dataset.answer, explain = host.dataset.explain || '';
+  const pre = $('pre.code', host);
+  const head = document.createElement('div'); head.className='box-h';
+  head.innerHTML = '<span class="badge pred">Vorhersage</span><b>Was gibt das Programm aus?</b><span class="done-flag">✔ gelöst</span>';
+  host.insertBefore(head, pre);
+  const rows = Math.max(1, answer.split('\n').length);
+  const ui = document.createElement('div');
+  ui.innerHTML = '<textarea class="pred-in" rows="'+rows+'" placeholder="Deine Vorhersage …" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>'+
+    '<div class="btn-row"><button type="button" class="btn sm chk">Prüfen</button><button type="button" class="btn sm ghost show">Lösung zeigen</button></div><div class="pfb"></div>';
+  host.appendChild(ui);
+  const inp = $('.pred-in', ui), fb = $('.pfb', ui);
+  const reveal = (ok) => {
+    fb.innerHTML = '<div class="fb '+(ok===true?'good':ok===false?'bad':'neutral')+'">'+(ok===true?'✔ <b>Richtig!</b> ':ok===false?'✘ <b>Nicht ganz.</b> ':'')+'Ausgabe:<pre class="mono">'+esc(answer)+'</pre>'+explain+'</div>';
+  };
+  $('.chk', ui).addEventListener('click', () => {
+    if(!inp.value.trim()){ fb.innerHTML = '<div class="fb neutral">Schreib zuerst deine Vorhersage in das Feld.</div>'; return; }
+    const ok = looseEq(inp.value, answer);
+    if(ok){ Store.mark(pid); reveal(true); }
+    else fb.innerHTML = '<div class="fb bad">✘ <b>Noch nicht.</b> Geh den Code Zeile für Zeile durch und notiere dir die Werte der Variablen. <button type="button" class="btn sm ghost sh2">Lösung zeigen</button></div>', $('.sh2',fb).addEventListener('click', () => reveal(false));
+  });
+  $('.show', ui).addEventListener('click', () => reveal(null));
+  inp.addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey && rows===1){ e.preventDefault(); $('.chk',ui).click(); } });
+}
+
+/* ---------------- Widgets ---------------- */
+const PY_KEYWORDS = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
+const PY_BUILTINS = new Set('print input len list str int float bool type sum min max range sorted round abs'.split(' '));
+
+function wNameCheck(el){
+  el.innerHTML = '<div class="box-h"><span class="badge lab">Labor</span><b>Ist das ein gültiger Variablenname?</b></div>'+
+    '<div class="lab-row"><input class="inp mono nm" placeholder="Namen eintippen …" style="flex:1;min-width:200px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>'+
+    '<div class="chips">'+['punkte_gesamt','2tor','mein name','for','_zaehler','Spieler1','preis-in-euro','größe','print','anzahlSchueler'].map(c => '<button type="button" class="chip" data-v="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div><div class="nmres"><div class="fb neutral">Tippe einen Namen ein oder klicke auf ein Beispiel.</div></div>';
+  const inp=$('.nm',el), res=$('.nmres',el);
+  const check = () => {
+    const n = inp.value; let cls='good', msg;
+    if(!n){ res.innerHTML='<div class="fb neutral">Tippe einen Namen ein oder klicke auf ein Beispiel.</div>'; return; }
+    if(/\s/.test(n)){ cls='bad'; msg='Leerzeichen sind nicht erlaubt. Verbinde Wörter mit Unterstrich: <code>'+esc(n.trim().replace(/\s+/g,'_'))+'</code>'; }
+    else if(/^\p{N}/u.test(n)){ cls='bad'; msg='Ein Name darf nicht mit einer Ziffer beginnen.'; }
+    else if(!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(n)){ const c = n.match(/[^\p{L}\p{N}_]/u)[0]; cls='bad'; msg='Das Zeichen <code>'+esc(c)+'</code> ist nicht erlaubt. Nur Buchstaben, Ziffern und <code>_</code>.'+(c==='-'?' Python würde <code>-</code> als Minus lesen!':''); }
+    else if(PY_KEYWORDS.has(n)){ cls='bad'; msg='<code>'+esc(n)+'</code> ist ein Python-Schlüsselwort und deshalb verboten.'; }
+    else if(PY_BUILTINS.has(n)){ cls='neutral'; msg='⚠️ Technisch erlaubt – aber damit überschreibst du die eingebaute Funktion <code>'+esc(n)+'()</code>. Danach funktioniert sie nicht mehr! Besser einen anderen Namen wählen.'; }
+    else if(/[^\x00-\x7F]/.test(n)){ msg='✔ Erlaubt. Aber Umlaute und ß sind unüblich – besser z. B. <code>'+esc(n.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue'))+'</code>.'; }
+    else if(/[A-Z]/.test(n)){ msg='✔ Erlaubt. Üblich sind in Python aber Kleinbuchstaben mit Unterstrichen (snake_case), z. B. <code>'+esc(n.replace(/([a-z0-9])([A-Z])/g,'$1_$2').toLowerCase())+'</code>.'; }
+    else msg='✔ Gültiger Variablenname. 👍';
+    res.innerHTML = '<div class="fb '+cls+'">'+(cls==='bad'?'✘ ':'')+msg+'</div>';
+  };
+  inp.addEventListener('input', check);
+  $$('.chip',el).forEach(c => c.addEventListener('click', () => { inp.value = c.dataset.v; check(); }));
+}
+
+function wTypeGame(el){
+  const pid = 'g:typen'; el.dataset.pid = pid;
+  const head = '<div class="box-h"><span class="badge lab">Spiel</span><b>Datentyp-Detektiv</b><span class="done-flag">✔ geschafft</span></div><p class="small muted" style="margin-top:0">Welchen Datentyp hat der Wert bzw. das Ergebnis des Ausdrucks? 10 Runden – ab 8 Punkten gilt das Spiel als geschafft.</p>';
+  let items, round, score;
+  const intro = () => { el.innerHTML = head + '<div class="btn-row"><button type="button" class="btn go">▶ Spiel starten</button></div>'; $('.go',el).addEventListener('click', start); updateDoneFlags(el); };
+  const start = () => { items = shuffle(TYPE_ITEMS).slice(0,10); round=0; score=0; show(); };
+  const show = () => {
+    if(round >= items.length) return end();
+    const [v,t,ex] = items[round]; let answered=false;
+    el.innerHTML = head + '<div class="tg-top"><span>Runde '+(round+1)+' / 10</span><span>Punkte: '+score+'</span></div><div class="tg-val">'+hl(v)+'</div><div class="tg-btns">'+['int','float','str','bool'].map(x => '<button type="button" data-t="'+x+'">'+x+'</button>').join('')+'</div><div class="tg-fb"></div>';
+    updateDoneFlags(el);
+    $$('.tg-btns button',el).forEach(b => b.addEventListener('click', () => {
+      if(answered) return; answered = true;
+      const ok = b.dataset.t === t; if(ok) score++;
+      b.classList.add(ok?'right':'wrong');
+      if(!ok) $('.tg-btns button[data-t="'+t+'"]',el).classList.add('right');
+      $$('.tg-btns button',el).forEach(x => x.disabled = true);
+      $('.tg-top span:last-child',el).textContent = 'Punkte: '+score;
+      $('.tg-fb',el).innerHTML = '<div class="fb '+(ok?'good':'bad')+'">'+(ok?'✔ <b>Richtig!</b> ':'✘ <b>Leider falsch</b> – richtig ist <code>'+t+'</code>. ')+ex+'</div><div class="btn-row"><button type="button" class="btn sm nx">'+(round<9?'Nächster Wert →':'Ergebnis anzeigen')+'</button></div>';
+      $('.nx',el).addEventListener('click', () => { round++; show(); });
+      $('.nx',el).focus();
+    }));
+  };
+  const end = () => {
+    const msg = score===10 ? 'Perfekt! Du bist ein echter Datentyp-Profi. 🏆' : score>=8 ? 'Sehr gut! Spiel geschafft. ✔' : score>=5 ? 'Ordentlich – lies dir die Erklärungen nochmal durch und versuch es erneut.' : 'Schau dir die Tabelle oben nochmal an und probiere es erneut.';
+    if(score >= 8) Store.mark(pid);
+    el.innerHTML = head + '<div style="text-align:center;padding:8px"><div class="score-big">'+score+' / 10</div><p>'+msg+'</p><button type="button" class="btn again">🔄 Nochmal spielen</button></div>';
+    updateDoneFlags(el);
+    $('.again',el).addEventListener('click', start);
+  };
+  intro();
+}
+
+function pyFloat(x){
+  if(Number.isNaN(x)) return 'nan';
+  if(!isFinite(x)) return x>0 ? 'inf' : '-inf';
+  if(Number.isInteger(x) && Math.abs(x) < 1e16) return x.toFixed(1);
+  return String(x).replace(/e([+-])(\d)$/, 'e$10$2');
+}
+function wCalcLab(el){
+  el.innerHTML = '<div class="box-h"><span class="badge lab">Labor</span><b>Rechen-Labor</b></div>'+
+    '<div class="lab-row"><label>a =</label><input type="number" class="inp mono ca" value="17" step="1" style="width:110px"><label>b =</label><input type="number" class="inp mono cb" value="5" step="1" style="width:110px"></div>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Ausdruck</th><th>Ergebnis</th><th>Typ</th></tr></thead><tbody class="ct"></tbody></table></div>'+
+    '<p class="small muted">Probiere auch: b = 0, a kleiner als b, negative Zahlen, gerade und ungerade a mit b = 2.</p>';
+  const render = () => {
+    let a = Math.trunc(+$('.ca',el).value || 0), b = Math.trunc(+$('.cb',el).value || 0);
+    a = Math.max(-99999, Math.min(99999, a)); b = Math.max(-99999, Math.min(99999, b));
+    const Z = '<span class="val-F">ZeroDivisionError</span>';
+    const fd = b===0 ? null : Math.floor(a/b);
+    const md = b===0 ? null : ((a % b) + b) % b;
+    let pw, pwt='int';
+    if(b >= 0){ if(b > 300) pw = '(Zahl mit sehr vielen Stellen)'; else { const s = (BigInt(a) ** BigInt(b)).toString(); pw = s.length > 40 ? s.slice(0,20)+'…('+s.length+' Stellen)' : s; } }
+    else if(a === 0){ pw = Z; pwt='–'; } else { pw = pyFloat(Math.pow(a,b)); pwt='float'; }
+    const rows = [
+      ['a + b', String(a+b), 'int'], ['a - b', String(a-b), 'int'], ['a * b', String(a*b), 'int'],
+      ['a / b', b===0 ? Z : pyFloat(a/b), b===0?'–':'float'],
+      ['a // b', b===0 ? Z : String(fd), b===0?'–':'int'],
+      ['a % b', b===0 ? Z : String(md), b===0?'–':'int'],
+      ['a ** b', pw, pwt]
+    ];
+    $('.ct',el).innerHTML = rows.map(r => '<tr><td><code>'+r[0]+'</code></td><td class="mono"><b>'+r[1]+'</b></td><td><code>'+r[2]+'</code></td></tr>').join('');
+  };
+  $$('input',el).forEach(i => i.addEventListener('input', render));
+  render();
+}
+
+function wCond(el){
+  el.innerHTML = '<div class="box-h"><span class="badge lab">Labor</span><b>Notenrechner – welcher Zweig wird ausgeführt?</b></div>'+
+    '<div class="lab-row"><label>Erreichte Prozent: <b class="mono pv"></b></label></div><input type="range" class="sl" min="0" max="100" value="73" aria-label="Prozent">'+
+    '<label class="small" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" class="rev"> Reihenfolge vertauschen (fehlerhafte Version!)</label>'+
+    '<div class="cond-code"></div><div class="big-out"></div><div class="cexpl"></div>';
+  const N = [[92,1],[81,2],[67,3],[50,4],[30,5]];
+  const render = () => {
+    const p = +$('.sl',el).value, rev = $('.rev',el).checked;
+    $('.pv',el).textContent = p;
+    const conds = rev ? N.slice().reverse() : N;
+    let hit = -1; conds.forEach(([t],k) => { if(hit<0 && p>=t) hit=k; });
+    const L = [{s:'prozent = '+p, c:'run', a:''}];
+    conds.forEach(([t,n],k) => {
+      let c, a;
+      if(hit<0 || k<=hit){ const v = p>=t; c = v?'t':'f'; a = p+' >= '+t+' → '+(v?'True':'False'); }
+      else { c='skip'; a='wird nicht mehr geprüft'; }
+      L.push({s:(k===0?'if':'elif')+' prozent >= '+t+':', c, a});
+      L.push({s:'    note = '+n, c: k===hit?'run':'skip', a: k===hit?'← wird ausgeführt':''});
+    });
+    L.push({s:'else:', c: hit<0?'t':'skip', a: hit<0?'keine Bedingung war wahr':''});
+    L.push({s:'    note = 6', c: hit<0?'run':'skip', a: hit<0?'← wird ausgeführt':''});
+    L.push({s:'print("Note:", note)', c:'run', a:''});
+    $('.cond-code',el).innerHTML = L.map(l => '<div class="cl '+l.c+'"><span class="src">'+hl(l.s)+'</span><span class="ann">'+esc(l.a)+'</span></div>').join('');
+    const note = hit<0 ? 6 : conds[hit][1];
+    let correct = 6; for(const [t,n] of N){ if(p>=t){ correct=n; break; } }
+    $('.big-out',el).innerHTML = 'Ausgabe: <span class="mono">Note: '+note+'</span>';
+    $('.cexpl',el).innerHTML = rev && note !== correct
+      ? '<div class="fb bad">🐞 <b>Falsches Ergebnis!</b> Bei '+p+' % müsste es Note '+correct+' sein. Weil zuerst <code>prozent &gt;= 30</code> geprüft wird und das schon wahr ist, werden alle anderen Zweige übersprungen.</div>'
+      : '<div class="fb neutral">Python prüft die Bedingungen von oben nach unten. Die <b>erste wahre</b> Bedingung gewinnt, alle weiteren <code>elif</code>-Zweige und <code>else</code> werden übersprungen (grau). Bewege den Regler!</div>';
+  };
+  $('.sl',el).addEventListener('input', render); $('.rev',el).addEventListener('change', render);
+  render();
+}
+
+function wLogic(el){
+  const st = {regen:true, schirm:false};
+  const B = v => '<span class="val-'+(v?'T':'F')+'">'+(v?'True':'False')+'</span>';
+  el.innerHTML = '<div class="box-h"><span class="badge lab">Labor</span><b>Logik-Labor: and, or, not</b></div><p class="small muted" style="margin-top:0">Klicke auf die Variablen, um ihre Werte umzuschalten.</p>'+
+    '<div class="toggles"><button type="button" class="tog" data-k="regen"></button><button type="button" class="tog" data-k="schirm"></button></div>'+
+    '<div class="tbl-wrap"><table><thead><tr><th>Ausdruck</th><th>Ergebnis</th><th>gelesen als …</th></tr></thead><tbody class="ex"></tbody></table></div>'+
+    '<div class="lbl" style="margin-top:12px">Entscheidung im Programm</div><div class="result-line dec"></div>'+
+    '<h4>Wahrheitstabelle</h4><div class="tbl-wrap"><table><thead><tr><th>regen</th><th>schirm</th><th>regen and schirm</th><th>regen or schirm</th><th>not regen</th></tr></thead><tbody class="tt"></tbody></table></div>';
+  const render = () => {
+    const r=st.regen, s=st.schirm;
+    $$('.tog',el).forEach(b => { const v=st[b.dataset.k]; b.className='tog '+(v?'on':'off'); b.innerHTML = b.dataset.k+' = '+(v?'True':'False'); });
+    $('.ex',el).innerHTML = [
+      ['regen and schirm', r&&s, 'Regnet es <b>und</b> habe ich einen Schirm?'],
+      ['regen or schirm', r||s, 'Regnet es <b>oder</b> habe ich einen Schirm (oder beides)?'],
+      ['not regen', !r, 'Regnet es <b>nicht</b>?'],
+      ['not regen or schirm', !r||s, 'Kein Regen – <b>oder</b> wenigstens ein Schirm dabei?']
+    ].map(x => '<tr><td><code>'+x[0]+'</code></td><td>'+B(x[1])+'</td><td>'+x[2]+'</td></tr>').join('');
+    const go = !r || s;
+    $('.dec',el).innerHTML = hl('if not regen or schirm:\n    print("Ab nach draußen!")\nelse:\n    print("Lieber drinnen bleiben.")') + '\n\n<span class="t-com"># Ausgabe:</span> ' + esc(go ? 'Ab nach draußen!' : 'Lieber drinnen bleiben.');
+    $('.tt',el).innerHTML = [[true,true],[true,false],[false,true],[false,false]].map(([a,b]) => '<tr class="'+(a===r&&b===s?'hl-row':'')+'"><td>'+B(a)+'</td><td>'+B(b)+'</td><td>'+B(a&&b)+'</td><td>'+B(a||b)+'</td><td>'+B(!a)+'</td></tr>').join('');
+  };
+  $$('.tog',el).forEach(b => b.addEventListener('click', () => { st[b.dataset.k] = !st[b.dataset.k]; render(); }));
+  render();
+}
+
+function wRange(el){
+  el.innerHTML = '<div class="box-h"><span class="badge lab">Labor</span><b>range()-Explorer</b></div>'+
+    '<div class="lab-row"><label>Form:</label><select class="inp na"><option value="1">range(stopp)</option><option value="2" selected>range(start, stopp)</option><option value="3">range(start, stopp, schritt)</option></select></div>'+
+    '<div class="rx-grid"><div class="ctl c1"><label>start = <b class="v1"></b></label><input type="range" class="sl s1" min="-10" max="20" value="1"></div>'+
+    '<div class="ctl c2"><label>stopp = <b class="v2"></b></label><input type="range" class="sl s2" min="-10" max="20" value="6"></div>'+
+    '<div class="ctl c3"><label>schritt = <b class="v3"></b></label><input type="range" class="sl s3" min="-5" max="5" value="2"></div></div>'+
+    '<div class="result-line code"></div><div class="nums"></div><div class="info"></div>'+
+    '<div class="btn-row"><button type="button" class="btn sm play">▶ Schleife abspielen</button></div><div class="result-line rout" hidden></div>';
+  let timer = null, seq = [];
+  const stop = () => { clearInterval(timer); timer=null; $('.play',el).textContent='▶ Schleife abspielen'; };
+  const render = () => {
+    stop(); $('.rout',el).hidden = true;
+    const na = +$('.na',el).value;
+    const s1=+$('.s1',el).value, s2=+$('.s2',el).value, s3=+$('.s3',el).value;
+    $('.v1',el).textContent=s1; $('.v2',el).textContent=s2; $('.v3',el).textContent=s3;
+    $('.c1',el).classList.toggle('off', na===1); $('.c3',el).classList.toggle('off', na<3);
+    const start = na===1 ? 0 : s1, step = na===3 ? s3 : 1;
+    const args = na===1 ? ''+s2 : na===2 ? s1+', '+s2 : s1+', '+s2+', '+s3;
+    $('.code',el).innerHTML = hl('for i in range('+args+'):\n    print(i)');
+    seq = [];
+    if(step === 0){
+      $('.nums',el).innerHTML = '';
+      $('.info',el).innerHTML = '<div class="fb bad">❌ <code>ValueError: range() arg 3 must not be zero</code> – eine Schrittweite von 0 würde nie ankommen.</div>';
+      $('.play',el).disabled = true; return;
+    }
+    for(let i=start; step>0 ? i<s2 : i>s2; i+=step){ seq.push(i); if(seq.length>200) break; }
+    $('.play',el).disabled = seq.length===0;
+    $('.nums',el).innerHTML = seq.map(v => '<span class="num">'+v+'</span>').join('');
+    let info;
+    if(!seq.length) info = '<div class="fb bad">Die Folge ist <b>leer</b> – die Schleife läuft kein einziges Mal! '+(step>0 ? 'Bei positiver Schrittweite muss start kleiner als stopp sein.' : 'Bei negativer Schrittweite muss start größer als stopp sein.')+'</div>';
+    else info = '<div class="fb neutral">Die Schleife läuft <b>'+seq.length+'-mal</b>. Erster Wert: <b>'+seq[0]+'</b>, letzter Wert: <b>'+seq[seq.length-1]+'</b> – der Stoppwert '+s2+' ist nicht dabei.</div>';
+    $('.info',el).innerHTML = info;
+  };
+  $('.play',el).addEventListener('click', () => {
+    if(timer){ stop(); return; }
+    const nums = $$('.num',el), ro = $('.rout',el);
+    nums.forEach(n => n.classList.remove('act','past'));
+    ro.hidden = false; ro.textContent = ''; let k = 0;
+    $('.play',el).textContent = '⏸ Stopp';
+    const tick = () => {
+      if(k>0) { nums[k-1].classList.remove('act'); nums[k-1].classList.add('past'); }
+      if(k >= nums.length){ ro.textContent += '# Schleife beendet'; stop(); return; }
+      nums[k].classList.add('act');
+      ro.textContent += 'i = '+seq[k]+'  →  Ausgabe: '+seq[k]+'\n';
+      ro.scrollTop = ro.scrollHeight; k++;
+    };
+    tick(); timer = setInterval(tick, 700);
+  });
+  $$('select,input',el).forEach(i => i.addEventListener('input', render));
+  render();
+}
+
+function pyRepr(v){
+  if(typeof v !== 'string') return String(v);
+  if(v.includes("'") && !v.includes('"')) return '"'+v+'"';
+  return "'"+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+}
+function sliceIdx(len, a, b, c){
+  const step = c==null ? 1 : c;
+  const lower = step>0 ? 0 : -1, upper = step>0 ? len : len-1;
+  const adj = (v, def) => { if(v==null) return def; if(v<0){ v+=len; if(v<lower) v=lower; } else if(v>upper) v=upper; return v; };
+  const start = adj(a, step>0 ? lower : upper), stop = adj(b, step>0 ? upper : lower);
+  const out = []; for(let i=start; step>0 ? i<stop : i>stop; i+=step) out.push(i);
+  return out;
+}
+function wList(el){
+  const START = ['Apfel','Banane','Kirsche','Dattel','Erdbeere'];
+  let arr = START.slice(), sel = new Set(), fresh = -1;
+  el.innerHTML = '<div class="box-h"><span class="badge lab">Labor</span><b>Listen-Labor</b></div>'+
+    '<div class="result-line lrep"></div><div class="lst"></div>'+
+    '<p class="small muted" style="margin:0">Oben (blau): Index von vorne · unten (lila): negativer Index von hinten</p>'+
+    '<h4>🔎 Zugriff und Slicing</h4>'+
+    '<div class="lab-row"><span class="mono">obst[</span><input class="inp mono acc" value="1:3" style="width:110px" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="mono">]</span><button type="button" class="btn sm sh">Zeigen</button></div>'+
+    '<div class="chips">'+['0','2','-1','-2','1:3',':2','2:','::2','::-1','10'].map(c => '<button type="button" class="chip" data-v="'+c+'">obst['+c+']</button>').join('')+'</div>'+
+    '<div class="result-line ares"></div>'+
+    '<h4>🛠 Liste verändern</h4>'+
+    '<div class="lab-row"><label>Wert</label><input class="inp mono val" value="Kiwi" style="width:130px" autocapitalize="off" autocorrect="off" spellcheck="false"><label>Index</label><input class="inp mono idx" type="number" value="1" style="width:80px"></div>'+
+    '<div class="btn-row">'+[['append','append(Wert)'],['insert','insert(Index, Wert)'],['set','obst[Index] = Wert'],['remove','remove(Wert)'],['pop','pop()'],['popi','pop(Index)'],['sort','sort()'],['reverse','reverse()'],['reset','↺ zurücksetzen']].map(o => '<button type="button" class="btn sm ghost" data-op="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>'+
+    '<div class="log"><div class="muted">Hier erscheinen die ausgeführten Befehle.</div></div>';
+  const R = s => '<span class="t-str">'+esc(s)+'</span>';
+  const draw = () => {
+    $('.lrep',el).innerHTML = '<span>obst = </span>['+arr.map(v => R(pyRepr(v))).join(', ')+']    <span class="t-com"># len(obst) = '+arr.length+'</span>';
+    $('.lst',el).innerHTML = arr.length ? arr.map((v,i) => '<div class="cell'+(sel.has(i)?' sel':'')+(i===fresh?' new':'')+'"><span class="ip">'+i+'</span>'+esc(pyRepr(v))+'<span class="in">'+(i-arr.length)+'</span></div>').join('') : '<div class="lst-empty">Die Liste ist leer: []</div>';
+    fresh = -1;
+  };
+  const access = () => {
+    const raw = $('.acc',el).value.replace(/\s+/g,''); let html;
+    sel = new Set();
+    if(/^-?\d+$/.test(raw)){
+      const i = +raw, j = i<0 ? i+arr.length : i;
+      if(j<0 || j>=arr.length) html = 'obst['+raw+']  →  <span class="er">IndexError: list index out of range</span>\n<span class="t-com"># gültige Indizes: 0 bis '+(arr.length-1)+' bzw. -'+arr.length+' bis -1</span>';
+      else { sel.add(j); html = 'obst['+raw+']  →  '+R(pyRepr(arr[j])); }
+    } else {
+      const m = raw.match(/^(-?\d+)?:(-?\d+)?(?::(-?\d*))?$/);
+      if(!m) html = '<span class="er">Bitte z. B. 2, -1, 1:3, :2 oder ::-1 eingeben.</span>';
+      else {
+        const a = m[1]!=null ? +m[1] : null, b = m[2]!=null ? +m[2] : null, c = (m[3]!=null && m[3]!=='') ? +m[3] : null;
+        if(c === 0) html = 'obst['+raw+']  →  <span class="er">ValueError: slice step cannot be zero</span>';
+        else { const ids = sliceIdx(arr.length, a, b, c); ids.forEach(i => sel.add(i)); html = 'obst['+raw+']  →  ['+ids.map(i => R(pyRepr(arr[i]))).join(', ')+']'+(ids.length ? '' : '   <span class="t-com"># leere Liste</span>'); }
+      }
+    }
+    $('.ares',el).innerHTML = html; draw();
+  };
+  const log = (code, res, err) => {
+    const lg = $('.log',el); const m = $('.muted',lg); if(m) m.remove();
+    const d = document.createElement('div');
+    d.innerHTML = esc(code) + (res ? '  <span class="'+(err?'er':'ok')+'">'+esc(res)+'</span>' : '');
+    lg.prepend(d); while(lg.children.length > 12) lg.lastChild.remove();
+  };
+  $$('[data-op]',el).forEach(b => b.addEventListener('click', () => {
+    const op = b.dataset.op, v = $('.val',el).value, i = Math.trunc(+$('.idx',el).value || 0), n = arr.length;
+    const norm = k => k<0 ? k+n : k;
+    sel = new Set();
+    switch(op){
+      case 'append': arr.push(v); fresh = arr.length-1; log('obst.append('+pyRepr(v)+')'); break;
+      case 'insert': { let k = i<0 ? Math.max(0,i+n) : Math.min(i,n); arr.splice(k,0,v); fresh = k; log('obst.insert('+i+', '+pyRepr(v)+')', k!==i ? '# eingefügt an Position '+k : ''); break; }
+      case 'set': { const k = norm(i); if(k<0||k>=n){ log('obst['+i+'] = '+pyRepr(v), 'IndexError: list assignment index out of range', true); } else { arr[k]=v; fresh=k; log('obst['+i+'] = '+pyRepr(v)); } break; }
+      case 'remove': { const k = arr.indexOf(v); if(k<0) log('obst.remove('+pyRepr(v)+')', 'ValueError: list.remove(x): x not in list', true); else { arr.splice(k,1); log('obst.remove('+pyRepr(v)+')', '# erstes Vorkommen (Index '+k+') gelöscht'); } break; }
+      case 'pop': if(!n) log('obst.pop()', 'IndexError: pop from empty list', true); else log('obst.pop()', '→ '+pyRepr(arr.pop())); break;
+      case 'popi': { if(!n){ log('obst.pop('+i+')', 'IndexError: pop from empty list', true); break; } const k=norm(i); if(k<0||k>=n) log('obst.pop('+i+')', 'IndexError: pop index out of range', true); else log('obst.pop('+i+')', '→ '+pyRepr(arr.splice(k,1)[0])); break; }
+      case 'sort': arr.sort((a,b) => a<b ? -1 : a>b ? 1 : 0); log('obst.sort()', '# Großbuchstaben kommen vor Kleinbuchstaben'); break;
+      case 'reverse': arr.reverse(); log('obst.reverse()'); break;
+      case 'reset': arr = START.slice(); log('obst = '+'['+START.map(pyRepr).join(', ')+']'); break;
+    }
+    $('.ares',el).innerHTML = '<span class="t-com"># Wähle einen Zugriff oben</span>';
+    draw();
+  }));
+  $('.sh',el).addEventListener('click', access);
+  $('.acc',el).addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); access(); } });
+  $$('.chip',el).forEach(c => c.addEventListener('click', () => { $('.acc',el).value = c.dataset.v; access(); }));
+  draw(); access();
+}
+
+const WIDGETS = {namecheck:wNameCheck, typegame:wTypeGame, calclab:wCalcLab, condtracker:wCond, logiclab:wLogic, rangeexp:wRange, listlab:wList};
+
+/* ---------------- Abschlusstest ---------------- */
+const CH_NAME = {variablen:'Variablen', datentypen:'Datentypen', verzweigung:'Verzweigungen', schleifen:'Schleifen', listen:'Listen'};
+function renderTest(){
+  const box = $('#testBox');
+  const pool = [];
+  for(const ch in QUIZ) QUIZ[ch].forEach(q => pool.push(Object.assign({ch}, q)));
+  EXTRA_Q.forEach(q => pool.push(q));
+  const intro = () => {
+    const best = Store.data.best;
+    box.innerHTML = '<div class="test-top"><div><b>15 Fragen · alle Kapitel</b><p class="muted small" style="margin:4px 0 0">Der Pool umfasst '+pool.length+' Fragen. Jede Frage hat genau eine richtige Antwort.</p></div>'+(best!=null ? '<div class="muted">Bestes Ergebnis: <b>'+best+' / 15</b></div>' : '')+'</div><div class="btn-row"><button type="button" class="btn go">▶ Test starten</button></div>';
+    $('.go',box).addEventListener('click', start);
+  };
+  let qs, k, res;
+  const start = () => { qs = shuffle(pool).slice(0,15).map(q => { const order = shuffle(q.o.map((_,i)=>i)); return Object.assign({}, q, {o: order.map(i => q.o[i]), a: order.indexOf(q.a)}); }); k = 0; res = []; show(); };
+  const show = () => {
+    if(k >= qs.length) return end();
+    const q = qs[k];
+    box.innerHTML = '<div class="test-top"><b>Frage '+(k+1)+' / '+qs.length+'</b><span class="badge">'+CH_NAME[q.ch]+'</span></div><div class="bar" style="margin:8px 0 14px"><i style="width:'+(k/qs.length*100)+'%"></i></div>'+
+      '<div class="qq">'+q.q+'</div>'+(q.code ? '<pre class="code">'+esc(q.code)+'</pre>' : '')+'<div class="qopts">'+q.o.map((o,i) => '<button type="button" class="qopt" data-i="'+i+'">'+o+'</button>').join('')+'</div><div class="qex" hidden></div>';
+    hlStatic(box);
+    $$('.qopt',box).forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i, ok = i===q.a; res.push({ch:q.ch, ok});
+      $$('.qopt',box).forEach(x => { x.disabled = true; const xi=+x.dataset.i; if(xi===q.a) x.classList.add('right'); else if(xi===i) x.classList.add('wrong'); else x.classList.add('dim'); });
+      const ex = $('.qex',box); ex.hidden = false; ex.className = 'qex '+(ok?'good':'bad');
+      ex.innerHTML = (ok?'✔ <b>Richtig!</b> ':'✘ <b>Falsch.</b> ')+(q.ex||'')+'<div class="btn-row"><button type="button" class="btn sm nx">'+(k<qs.length-1?'Nächste Frage →':'Auswertung')+'</button></div>';
+      $('.nx',box).addEventListener('click', () => { k++; show(); }); $('.nx',box).focus();
+    }));
+  };
+  const end = () => {
+    const score = res.filter(r=>r.ok).length;
+    if(Store.data.best == null || score > Store.data.best){ Store.data.best = score; Store.save(); }
+    const per = {}; res.forEach(r => { per[r.ch] = per[r.ch] || [0,0]; per[r.ch][1]++; if(r.ok) per[r.ch][0]++; });
+    const weak = Object.keys(per).filter(c => per[c][0]/per[c][1] < 0.67);
+    const msg = score>=14 ? 'Hervorragend! Du beherrschst die Grundlagen sicher. 🏆' : score>=11 ? 'Gut gemacht! Nur noch Kleinigkeiten zum Wiederholen. 👍' : score>=8 ? 'Solide Basis – wiederhole gezielt die schwächeren Themen.' : 'Da geht noch was! Arbeite die Kapitel noch einmal durch und versuche es dann erneut.';
+    box.innerHTML = '<div style="text-align:center"><div class="score-big">'+score+' / 15</div><p><b>'+msg+'</b></p></div>'+
+      '<h4>Ergebnis nach Themen</h4><div class="breakdown">'+Object.keys(per).map(c => '<div><span>'+CH_NAME[c]+'</span><div class="bar"><i style="width:'+(per[c][0]/per[c][1]*100)+'%"></i></div><span class="small">'+per[c][0]+'/'+per[c][1]+'</span></div>').join('')+'</div>'+
+      (weak.length ? '<div class="note warn"><b>Empfehlung</b>Wiederhole: '+weak.map(c => '<a href="#/'+c+'" data-go="'+c+'">'+CH_NAME[c]+'</a>').join(', ')+'</div>' : '')+
+      '<div class="btn-row"><button type="button" class="btn again">🔄 Neuer Test</button></div>';
+    $('.again',box).addEventListener('click', start);
+    $$('[data-go]',box).forEach(a => a.addEventListener('click', e => { e.preventDefault(); show_(a.dataset.go); }));
+  };
+  intro();
+}
+
+/* ---------------- Navigation & Fortschritt ---------------- */
+const PROGRESS_CH = ['variablen','datentypen','verzweigung','schleifen','listen','projekte'];
+function chapterStats(id){
+  const sec = document.getElementById(id); if(!sec) return [0,0];
+  const ids = Array.from(new Set($$('[data-pid]', sec).map(e => e.dataset.pid)));
+  return [ids.filter(i => Store.isDone(i)).length, ids.length];
+}
+function updateDoneFlags(root){ $$('[data-pid]', root||document).forEach(e => e.classList.toggle('is-done', Store.isDone(e.dataset.pid))); if(root && root.dataset && root.dataset.pid) root.classList.toggle('is-done', Store.isDone(root.dataset.pid)); }
+function updateProgress(){
+  updateDoneFlags();
+  let d=0, t=0;
+  PROGRESS_CH.forEach(id => {
+    const [a,b] = chapterStats(id); d+=a; t+=b;
+    const p = b ? Math.round(a/b*100) : 0;
+    const tab = $('nav.tabs button[data-ch="'+id+'"] .pct'); if(tab){ tab.textContent = p===100 ? '✓' : p+'%'; tab.classList.toggle('full', p===100); }
+    const card = $('.ccard[data-ch="'+id+'"]'); if(card){ $('.bar i',card).style.width = p+'%'; $('.cp',card).textContent = a+' von '+b+' erledigt'; }
+  });
+  const tp = t ? Math.round(d/t*100) : 0;
+  $('#totalBar').style.width = tp+'%'; $('#totalTxt').textContent = tp+' %';
+}
+function show_(id){
+  if(!document.getElementById(id) || !document.getElementById(id).classList.contains('chapter')) id = 'start';
+  $$('section.chapter').forEach(s => s.hidden = s.id !== id);
+  $$('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.ch === id));
+  const ab = $('nav.tabs button.active'), nav = $('#tabs');
+  if(ab && nav) nav.scrollLeft = Math.max(0, ab.offsetLeft - nav.clientWidth/2 + ab.offsetWidth/2);
+  if(location.hash !== '#/'+id){ try{ history.replaceState(null, '', '#/'+id); }catch(e){} }
+  window.scrollTo({top:0, left:0, behavior:'instant'});
+}
+
+/* ---------------- Initialisierung ---------------- */
+function init(){
+  Store.load();
+  $('#tabs').innerHTML = CHAPTERS.map(c => '<button type="button" data-ch="'+c.id+'">'+c.nav+(PROGRESS_CH.includes(c.id) ? ' <span class="pct">0%</span>' : '')+'</button>').join('');
+  $$('#tabs button').forEach(b => b.addEventListener('click', () => show_(b.dataset.ch)));
+  $('#homeCards').innerHTML = CHAPTERS.filter(c => c.desc).map(c => '<div class="ccard" data-ch="'+c.id+'" tabindex="0" role="button"><div class="ic">'+c.icon+'</div><h4>'+c.title+'</h4><p>'+c.desc+'</p>'+(PROGRESS_CH.includes(c.id) ? '<div class="bar"><i></i></div><small class="muted cp"></small>' : '')+'</div>').join('');
+  $$('.ccard').forEach(c => { c.addEventListener('click', () => show_(c.dataset.ch)); c.addEventListener('keydown', e => { if(e.key==='Enter') show_(c.dataset.ch); }); });
+  document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if(g && !g.closest('#testBox')){ e.preventDefault(); show_(g.dataset.go); } });
+
+  hlStatic(document);
+  $$('textarea.py').forEach(ta => {
+    const ed = makeEditor({code: ta.value, id: ta.dataset.id, stdin: ta.hasAttribute('data-stdin') ? ta.dataset.stdin : null});
+    ta.replaceWith(ed.el);
+  });
+  $$('.predict').forEach(renderPredict);
+  $$('.quiz').forEach(renderQuiz);
+  $$('.task').forEach(renderTask);
+  $$('.widget').forEach(w => { const f = WIDGETS[w.dataset.widget]; if(f) f(w); });
+  renderTest();
+  updateProgress();
+  const fromHash = () => location.hash.replace(/^#\/?/, '');
+  window.addEventListener('hashchange', () => show_(fromHash()));
+  show_(fromHash() || 'start');
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
